@@ -15,6 +15,7 @@ from .canvas import Cv, ease_out, ease_in_out, ease_back, shade
 from .fonts import font
 from . import yuki_rig as Y
 from . import overlays as O
+from . import motion_text as MT
 
 W, H = 1280, 720
 PAPER = (246, 226, 200)        # the page colour (#F6E2C8)
@@ -427,6 +428,166 @@ class CollageStage:
             dd.text((12 + i * 56, 14 + 18 * math.sin(i * 2 + t_abs * 2)), g, font=f, fill=col)
         paste(frame, d_img, ox + pw * 0.36, oy - 26, clamp((t_rel - 0.25) / 0.2))
 
+    # ---- animated text cards and real references (movie scenes, portraits, paintings, your own clips)
+    def _place(self, frame, layer, rect, ent, t_abs, shadow=True):
+        """Put a finished panel image on the page with the beat's entrance animation and the paper-collage drop shadow."""
+        x, y, pw, ph = rect
+        sc_, dx, dy, al = ent
+        s_ = sc_ * (1.0 + 0.010 * math.sin(t_abs * 1.1))
+        lw, lh = layer.size
+        if abs(s_ - 1) > 1e-3:
+            layer = layer.resize((max(1, int(lw * s_)), max(1, int(lh * s_))), Image.BILINEAR)
+        ox = x + pw / 2 - layer.width / 2 + dx
+        oy = y + ph / 2 - layer.height / 2 + dy
+        if shadow:
+            sh, pad = shadow_img(pw, ph, 12, 14, 70)
+            if abs(s_ - 1) > 1e-3:
+                sh = sh.resize((int(sh.width * s_), int(sh.height * s_)), Image.BILINEAR); pad = int(pad * s_)
+            paste(frame, sh, ox - pad + 3, oy - pad + 9, al)
+        paste(frame, layer, ox, oy, al)
+
+    def _kinetic(self, frame, shot, geo, t_rel, dur, t_abs, ent):
+        x, y, pw, ph = geo["panels"][0]
+        card = MT.render(shot["mt"], pw, ph, t_rel, dur)
+        self._place(frame, card, (x, y, pw, ph), ent, t_abs)
+
+    def _kb_base(self, path, pw, ph):
+        """The picture of a reference prepared for panel pw x ph (1.16 x larger, so it can drift): fills the panel, or - for portraits, posters,
+        paintings whose shape does not fit - sits whole on a blurred copy of itself."""
+        key = ("ref", path, pw, ph)
+        if key in self._base:
+            return self._base[key]
+        try:
+            im = Image.open(path); im.load(); im = im.convert("RGB")
+        except Exception:
+            self._base[key] = None
+            return None
+        bw, bh = int(pw * 1.16), int(ph * 1.16)
+        ar_i, ar_p = im.width / im.height, pw / ph
+        cover = im.copy()
+        if ar_i > ar_p:
+            nw = int(im.height * ar_p); cover = im.crop(((im.width - nw) // 2, 0, (im.width - nw) // 2 + nw, im.height))
+        else:
+            nh = int(im.width / ar_p); cover = im.crop((0, (im.height - nh) // 2, im.width, (im.height - nh) // 2 + nh))
+        cover = cover.resize((bw, bh), Image.LANCZOS)
+        if abs(math.log(ar_i / ar_p)) > 0.30:
+            back = cover.filter(ImageFilter.GaussianBlur(max(8, bw // 40)))
+            back = Image.blend(back, Image.new("RGB", back.size, (20, 17, 14)), 0.38)
+            k = min(bw * 0.94 / im.width, bh * 0.94 / im.height)
+            fg = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+            back.paste(fg, ((bw - fg.width) // 2, (bh - fg.height) // 2))
+            cover = back
+        self._base[key] = cover
+        return cover
+
+    def _kb_crop(self, base, pw, ph, u, z0, z1, dx, dy):
+        z = z0 + (z1 - z0) * ease_in_out(clamp(u))
+        bw, bh = base.size
+        ww, wh = bw / (z * 1.16), bh / (z * 1.16)
+        cx = bw / 2 + dx * (bw - ww) * (clamp(u) - 0.5)
+        cy = bh / 2 + dy * (bh - wh) * (clamp(u) - 0.5)
+        x0 = clamp(cx - ww / 2, 0, bw - ww); y0 = clamp(cy - wh / 2, 0, bh - wh)
+        return base.crop((int(x0), int(y0), int(x0 + ww), int(y0 + wh))).resize((pw, ph), Image.BILINEAR)
+
+    @staticmethod
+    @functools.lru_cache(maxsize=8)
+    def _film_overlay(pw, ph):
+        """Soft vignette + film grain tile, drawn once per panel size."""
+        yy, xx = np.mgrid[0:ph, 0:pw].astype(np.float32)
+        d = np.sqrt(((xx - pw / 2) / (pw / 2)) ** 2 + ((yy - ph / 2) / (ph / 2)) ** 2)
+        vig = (np.clip(d - 0.62, 0, 1) ** 1.6 * 150).astype(np.uint8)
+        v = Image.new("RGBA", (pw, ph), (8, 6, 4, 0)); v.putalpha(Image.fromarray(vig, "L"))
+        rng = np.random.default_rng(11)
+        g = rng.normal(128, 38, (ph + 64, pw + 64)).clip(0, 255).astype(np.uint8)
+        return v, Image.fromarray(g, "L")
+
+    def _ref_chip(self, text, ph):
+        size = max(18, int(ph * 0.056))
+        f = font(size, "medium")
+        d0 = ImageDraw.Draw(Image.new("L", (4, 4)))
+        tw_ = int(d0.textlength(text, font=f))
+        pad_x, pad_y, dot = int(size * 0.8), int(size * 0.5), int(size * 0.42)
+        w_, h_ = tw_ + pad_x * 2 + dot + int(size * 0.5), int(size * 1.25) + pad_y
+        im = Image.new("RGBA", (w_ * 2, h_ * 2), (0, 0, 0, 0))
+        ImageDraw.Draw(im).rounded_rectangle((0, 0, w_ * 2 - 1, h_ * 2 - 1), radius=h_, fill=(20, 16, 12, 214), outline=(255, 255, 255, 40), width=2)
+        im = im.resize((w_, h_), Image.LANCZOS)
+        d = ImageDraw.Draw(im)
+        d.ellipse((pad_x, (h_ - dot) // 2, pad_x + dot, (h_ + dot) // 2), fill=MT.AMBER + (255,))
+        d.text((pad_x + dot + int(size * 0.5), (h_ - size * 1.2) // 2 - 1), text, font=f, fill=MT.WHITE + (255,))
+        return im
+
+    def _ref_layer(self, shot, pw, ph, t_rel, dur, t_abs, bleed=False):
+        ref = shot["ref"]
+        clip = ref.get("clip")
+        movie = ref.get("rtype") in ("movie", "tv") or bool(clip)
+        if clip and clip.get("dir"):
+            i = min(clip["n"] - 1, int(t_rel * clip.get("fps", 24)))
+            key = ("clipframe", clip["dir"], i, pw, ph)
+            if key not in self._base:
+                if len(self._base) > 80:
+                    self._base.clear()
+                try:
+                    im = Image.open(f"{clip['dir']}/{i + 1:05d}.jpg").convert("RGB")
+                    ar = pw / ph
+                    if im.width / im.height > ar:
+                        nw = int(im.height * ar); im = im.crop(((im.width - nw) // 2, 0, (im.width - nw) // 2 + nw, im.height))
+                    else:
+                        nh = int(im.width / ar); im = im.crop((0, (im.height - nh) // 2, im.width, (im.height - nh) // 2 + nh))
+                    self._base[key] = im.resize((pw, ph), Image.BILINEAR)
+                except Exception:
+                    self._base[key] = Image.new("RGB", (pw, ph), (12, 10, 8))
+            pic = self._base[key]
+        else:
+            paths = [p for p in ref.get("paths", [])] or [None]
+            n = len(paths)
+            seg = max(1.4, dur / n) if n > 1 else dur
+            idx = min(n - 1, int(t_rel / seg))
+            u = clamp((t_rel - idx * seg) / seg) if n > 1 else clamp(t_rel / max(0.5, dur))
+            rng = random.Random(shot["seed"] + idx * 7)
+            kb = (1.0, 1.10 + rng.random() * 0.04, rng.choice((-1, 1)) * 0.6, rng.choice((-1, 1)) * 0.4) if idx % 2 == 0 else (1.12, 1.0, rng.choice((-1, 1)) * 0.6, rng.choice((-1, 1)) * 0.4)
+            base = self._kb_base(paths[idx], pw, ph) if paths[idx] else None
+            pic = self._kb_crop(base, pw, ph, u, *kb) if base is not None else Image.new("RGB", (pw, ph), (20, 17, 14))
+            if n > 1 and idx + 1 < n and (t_rel - idx * seg) > seg - 0.38:                      # cross-fade into the next scene
+                b2 = self._kb_base(paths[idx + 1], pw, ph)
+                if b2 is not None:
+                    nxt = self._kb_crop(b2, pw, ph, 0.0, 1.12, 1.0, 0.5, 0.3)
+                    pic = Image.blend(pic, nxt, ease_in_out(clamp((t_rel - idx * seg - (seg - 0.38)) / 0.38)))
+        pic = pic.convert("RGBA")
+        vig, grain = self._film_overlay(pw, ph)
+        pic.alpha_composite(vig)
+        if movie:                                                              # film look: a little grain that flickers, thin cinema bars
+            ox_, oy_ = (int(t_abs * 24 * 37) % 64), (int(t_abs * 24 * 53) % 64)
+            gtile = grain.crop((ox_, oy_, ox_ + pw, oy_ + ph))
+            ga = gtile.point(lambda v: abs(v - 128) // 3)
+            noise = Image.merge("RGBA", (gtile, gtile, gtile, ga))
+            pic.alpha_composite(noise)
+            bar = int(ph * 0.055)
+            ImageDraw.Draw(pic).rectangle((0, 0, pw, bar), fill=(0, 0, 0, 255)); ImageDraw.Draw(pic).rectangle((0, ph - bar, pw, ph), fill=(0, 0, 0, 255))
+        label = ref.get("title") or ""
+        if label and t_rel > 0.25:
+            text = label + ("  ·  " + ref["tag"] if ref.get("tag") else "")
+            chip = self._ref_chip(text[:42], ph)
+            p = ease_out(clamp((t_rel - 0.25) / 0.35))
+            m = int(ph * (0.09 if movie else 0.05))
+            if bleed and shot.get("yuki_side") == "l":                          # full-screen: keep the tag clear of Yuki
+                paste(pic, chip, pw - chip.width - int(pw * 0.035) + (1 - p) * 22, ph - chip.height - m, p)
+            else:
+                paste(pic, chip, int(pw * 0.035) + (1 - p) * -22, ph - chip.height - m, p)
+
+        return pic
+
+    def _ref(self, frame, shot, geo, t_rel, dur, t_abs, ent):
+        x, y, pw, ph = geo["panels"][0]
+        layer = self._ref_layer(shot, pw, ph, t_rel, dur, t_abs, bleed=shot["layout"] == "fullbleed")
+        if shot["layout"] == "fullbleed":
+            paste(frame, layer, 0, 0, ent[3])
+            return
+        layer.putalpha(round_mask(pw, ph, 8))
+        edge = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        ImageDraw.Draw(edge).rounded_rectangle((1, 1, pw - 2, ph - 2), radius=8, outline=(255, 252, 246, 255), width=5)
+        layer.alpha_composite(edge)
+        self._place(frame, layer, (x, y, pw, ph), ent, t_abs)
+
     # ---- text kinds
     def _title(self, frame, shot, geo, t_rel, ent):
         tx, ty, tw_, th = geo["text"]
@@ -560,7 +721,11 @@ class CollageStage:
         geo = geometry(shot["layout"], shot["side"])
         ent = self._enter(shot["enter"], t_rel, shot["side"])
         layout = shot["layout"]
-        if layout in ("full", "mid", "center", "split", "fullbleed"):
+        if layout in ("full", "mid", "center", "split", "fullbleed") and shot.get("kind") == "kinetic" and shot.get("mt"):
+            self._kinetic(frame, shot, geo, t_rel, dur, t_abs, ent)
+        elif layout in ("full", "mid", "center", "split", "fullbleed") and shot.get("kind") == "ref" and shot.get("ref"):
+            self._ref(frame, shot, geo, t_rel, dur, t_abs, ent)
+        elif layout in ("full", "mid", "center", "split", "fullbleed"):
             for qi, rect in enumerate(geo["panels"]):
                 self._panel(frame, shot, qi, rect, t_rel, dur, t_abs, ent if qi == 0 else self._enter(shot["enter"], max(0.0, t_rel - 0.12), shot["side"]))
         elif layout == "title":

@@ -228,17 +228,43 @@ def _pick(rng, items, weights, avoid=None):
     return items[-1]
 
 
+# ------------------------------------------------------------------ small lazy helpers (understand.py imports this module's helpers, so import it late)
+def U_STATE_BRAIN():
+    from . import understand as U
+    return U.STATE.get("brain") or {}
+
+
+def U_NORM(t):
+    from . import understand as U
+    return U.norm(t)
+
+
+def U_ROLE(t, first, last):
+    from . import understand as U
+    return U.role_of(t, first, last)
+
+
 # ------------------------------------------------------------------ the scene
 def plan_shots(scene, rng, prev_scene, first_overall=False):
     from .director import features
+    from . import motion_text as MT, refs as RF
     sents = scene["sentences"]
     cues = scene["cues"]
     topic = scene.get("topic") or "generic"
-    st = dict(prev_scene["_cc"]) if prev_scene and prev_scene.get("_cc") else dict(side="r", layout=None, treat=None, enter=None, kind=None, query="", queries=None, stock=None, seed=1, n=0, pose="rest", face="neutral", flip=False)
+    st = dict(prev_scene["_cc"]) if prev_scene and prev_scene.get("_cc") else dict(side="r", layout=None, treat=None, enter=None, kind=None, query="", queries=None, stock=None, seed=1, n=0, pose="rest", face="neutral", flip=False, since_rich=9, since_ref=9, run=0, recent=[])
     shots = []
     for si, s in enumerate(sents):
         text = s["text"].strip()
         beats = split_beats(text)
+        if MT.motion_on() and MT.wants_whole(text):                  # a list ("X, Y or Z") plays out as cards: keep the whole sentence together
+            beats = [(0, len(text))]
+        elif MT.refs_on() and len(beats) > 1 and _words(text) <= 22:  # a sentence that names a film / person / painting keeps its picture for the whole sentence
+            try:
+                inl = {k: v for (_, k, v) in s.get("inline", [])}
+                if RF.detect(text, inl.get):
+                    beats = [(0, len(text))]
+            except Exception:
+                pass
         for bi, (c0, c1) in enumerate(beats):
             txt = text[c0:c1].strip()
             f = features(txt)
@@ -266,6 +292,39 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
             if st["kind"] in ("text", "stat") and kind in ("text", "stat") and rng.random() < 0.7:
                 kind = "media"                                         # never two text-ish beats in a row
 
+            # ---- an animated text card (like the reference video) or a real picture / clip of something the narrator names
+            mt_card, ref = None, None
+            motion_cue = (get("motion") or "").lower()
+            if motion_cue not in ("off", "no", "none"):
+                if MT.refs_on():
+                    try:
+                        hint_refs = (U_STATE_BRAIN().get(U_NORM(txt)) or {}).get("refs")
+                        ref = RF.detect(txt, get, hint_refs)
+                    except Exception as e:
+                        print(f"  [refs] skipped ({type(e).__name__}: {e})", flush=True)
+                        ref = None
+                    explicit_ref = any(get(k) for k in ("clip", "movie", "film", "series", "anime", "tv", "person", "photo", "painting", "art", "artwork", "ref"))
+                    if ref and not explicit_ref and (st["since_ref"] < 3 or sum(st["recent"][-6:]) >= 2):
+                        ref = None                                         # a real picture every few beats, not on every one
+                if ref:
+                    kind = "ref"
+                elif MT.motion_on() and kind != "stat":
+                    kc = (get("kinetic") or "").lower()
+                    forced = kc if kc in ("words", "cards", "statement", "stack") else None
+                    if kc not in ("off", "no", "none"):
+                        try:
+                            role_ = U_ROLE(txt, first, False)
+                        except Exception:
+                            role_ = None
+                        cand = MT.plan(txt, role_, forced, get("hl") or get("highlight") or (term if kind == "text" else None))
+                        if cand is None and kind == "text" and term:
+                            cand = MT.plan(txt, role_, "words", term)
+                        # the drawn animation stays the main thing: at most 2 special beats (text card / real picture) in any 6, 3 for lists and insights
+                        n_recent = sum(st["recent"][-6:])
+                        run_ok = (n_recent < 2 or (n_recent < 3 and cand is not None and cand["p"] >= 0.9)) and st["run"] < 2 and (st["since_rich"] >= 1 or st["run"] > 0)   # text cards may follow each other (hook, options, insight ...), never more than three
+                        if cand is not None and (kc or kind == "text" or (run_ok and rng.random() < cand["p"])):
+                            mt_card, kind = cand, "kinetic"
+
             # ---- the picture(s)
             ents = [e for e in f["ents"] if e[0] not in ("person", "crowd")]
             phrase = key_phrase(txt, 4)
@@ -286,7 +345,7 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
             split = False
             part_txt = [txt]
             lay_cue = (get("layout") or "").lower()
-            if (K.COMPARE.search(txt) and kind == "media") or lay_cue == "split":
+            if kind == "media" and ((K.COMPARE.search(txt)) or lay_cue == "split"):
                 m = re.split(r"\b(?:than|versus|vs\.?|compared (?:to|with)|while|but)\b", txt, maxsplit=1)
                 if len(m) == 2 and key_phrase(m[0], 3) and key_phrase(m[1], 3):
                     queries = [clean_prompt(m[0]), clean_prompt(m[1])]
@@ -296,7 +355,11 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
 
             # ---- layout / treatment
             avoid_lay = st["layout"]
-            if kind in ("text", "icons", "stat"):
+            if kind == "kinetic":
+                layout = lay_cue if lay_cue in ("full", "mid", "center") else _pick(rng, ["full", "mid", "center"], [3.2, 2.4, 0.8], avoid_lay)
+            elif kind == "ref":
+                layout = lay_cue if lay_cue in ("full", "mid", "fullbleed") else _pick(rng, ["full", "mid", "fullbleed"], [4.0, 2.2, 1.0], avoid_lay)
+            elif kind in ("text", "icons", "stat"):
                 layout = {"text": "title", "icons": "icons", "stat": "stat"}[kind]
             elif split:
                 layout = "split"
@@ -313,7 +376,9 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
                 side = st["side"]
             peopleish = len(L_PEOPLEISH.findall(txt)) >= 1 and not ents
             treat = (get("treat") or "").lower()
-            if treat not in ("frame", "color", "blob", "sticker"):
+            if kind == "ref":
+                treat = "frame"
+            elif treat not in ("frame", "color", "blob", "sticker"):
                 treat = _pick(rng, ["frame", "color", "blob", "sticker"], [0.45, 0.22, 0.45 if peopleish else 0.2, 0.18 if peopleish else 0.06], st["treat"])
             if reuse:
                 treat = st["treat"] or treat
@@ -366,7 +431,7 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
             shot = dict(
                 sent=[si, si], span=[c0 / max(1, len(text)) if bi else 0.0, c1 / max(1, len(text)) if bi < len(beats) - 1 else 1.0],
                 text=txt, template="collage", cam=dict(k="none", amp=0, flip=False), actors=[], feat=dict(mood=f["mood"], ents=[e[0] for e in ents]),
-                kind=kind, layout=layout, side=side, treat=treat, enter=enter, queries=queries if kind in ("media", "text") else [], stock_queries=stock_queries,
+                kind=kind, layout=layout, side=side, treat=treat, enter=enter, queries=queries if kind in ("media", "text") else [], stock_queries=stock_queries, mt=mt_card, ref=ref,
                 file=want_file, reuse=reuse, media_size=size, seed=shot_seed, kb=kb,
                 pose=pose, face=face, yuki_side=yuki_side, flip=flip, gaze=gaze, tilt=tilt, hop=bool(hop), accents=acc,
                 title=(term or "")[:40], icons=[], stat=None, colour=rng.randrange(len(ACCENT_COLOURS)),
@@ -380,16 +445,19 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
                     shot["icons"].append(dict(label=it, entity=e[0][0] if e else topic_icon))
             if kind == "stat" and nums:
                 shot["stat"] = dict(display=nums[0]["display"], sub=stat_caption(txt))
-            if kind in ("media", "text"):                              # the lab's own picture, drawn from this beat's keywords
+            if kind in ("media", "text", "ref"):                       # the lab's own picture, drawn from this beat's keywords (a reference falls back to it)
                 from . import illustrate as IL
                 mem = st.setdefault("_mem", IL.new_memory())
-                shot["draw"] = [IL.plan_picture(pt, shot_seed, mem, topic, face, qi, kind, hint=hint if qi == 0 else None) for qi, pt in enumerate(part_txt)]
+                shot["draw"] = [IL.plan_picture(pt, shot_seed, mem, topic, face, qi, "text" if kind == "text" else "media", hint=hint if qi == 0 else None) for qi, pt in enumerate(part_txt)]
                 shot["why"] = dict(role=hint["role"], emotion=hint["emotion"], concepts=hint["concepts"], source=hint["source"]) if hint else None
             shots.append(shot)
             if kind in ("media", "text"):
                 st.update(queries=queries, stock=stock_queries, seed=shot_seed)
             st.update(side=side, layout=layout, treat=treat, enter=enter, kind=kind, query=q if kind in ("media", "text") else st["query"], n=st["n"] + 1,
-                      pose=pose, face=face, flip=flip)
+                      pose=pose, face=face, flip=flip,
+                      since_rich=0 if kind in ("kinetic", "ref", "stat", "text") else st["since_rich"] + 1, since_ref=0 if kind == "ref" else st["since_ref"] + 1,
+                      run=st["run"] + 1 if kind == "kinetic" else 0,
+                      recent=(st["recent"] + [1 if kind in ("kinetic", "ref") else 0])[-8:])
     # every shot knows how Yuki looked just before it (her arms ease from there)
     prev = prev_scene["shots"][-1] if prev_scene and prev_scene.get("shots") else None
     for sh in shots:

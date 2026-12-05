@@ -19,7 +19,8 @@ WPS = 2.6          # narration speed in words per second (used for estimates and
 
 CUE_KEYS = {"env", "environment", "place", "style", "look", "camera", "cam", "char", "character", "actor", "seed", "transition",
             "mood", "template", "sfx", "pause", "music", "entity", "show", "label", "stat", "title", "caption", "host", "zoom", "palette", "time",
-            "text", "pose", "face", "expr", "layout", "treat", "side", "media", "file"}
+            "text", "pose", "face", "expr", "layout", "treat", "side", "media", "file",
+            "movie", "film", "series", "anime", "tv", "person", "photo", "painting", "art", "artwork", "clip", "ref", "motion", "kinetic", "hl", "highlight"}
 
 
 @dataclass

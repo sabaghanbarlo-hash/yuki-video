@@ -519,6 +519,15 @@ def prepare_media(plan, args, tmp, out_path):
     from . import media as M
     root = Path(__file__).resolve().parent.parent
     M.prefetch(plan, getattr(args, "media", "auto") or "auto", cache_dir=root / ".work" / "media", local_dir=root / "media")
+    try:                                                          # real pictures / clips of the films, people and paintings the script names
+        from . import refs as RF
+        RF.prefetch(plan, cache_dir=root / ".work" / "refs", local_dir=root / "media")
+    except Exception as e:
+        print(f"  [refs] skipped ({type(e).__name__}: {e})", flush=True)
+        for sc in plan["scenes"]:
+            for sh in sc["shots"]:
+                if sh.get("kind") == "ref":
+                    sh["kind"] = "media"; sh["ref"] = None
     if plan.get("credits"):
         Path(out_path).with_suffix(".credits.txt").write_text("Pictures used in this video:\n" + "\n".join("- " + c for c in plan["credits"]) + "\n", encoding="utf-8")
 
@@ -535,6 +544,11 @@ def make(text, args, out_path, tmp):
     durs = [len(a) / SR for a in sent_audio]
     total = timeline(plan, durs)
     caption_plan(plan)
+    try:
+        from . import refs as RF
+        RF.prepare_clips(plan, tmp)                                # your own clips: cut to each beat's length now that the timing is known
+    except Exception as e:
+        print(f"  [refs] clips skipped ({type(e).__name__}: {e})", flush=True)
     audio, voice_t = mix(plan, sent_audio, total)
     n_frames = int(math.ceil(total * FPS))
     lvl, amp = mouth_levels(voice_t, n_frames)

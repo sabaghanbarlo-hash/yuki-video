@@ -1,0 +1,336 @@
+{
+ "title": "How a person becomes evil",
+ "scenes": [
+  {
+   "idx": 0,
+   "kind": "body",
+   "heading": "",
+   "style": "collage",
+   "env": "paper",
+   "mood": "funny",
+   "topic": "city",
+   "transition": "fade",
+   "t0": 0.0,
+   "t1": 19.77,
+   "text": "Nobody wakes up one day and decides to become a villain. It almost always starts small, with one humiliation that never gets answered. Take the movie Joker, where a failed comedian is mocked, beaten, and ignored by everyone who was supposed to help him.",
+   "shots": [
+    {
+     "template": "collage",
+     "t0": 0.0,
+     "t1": 2.37,
+     "things": [],
+     "kind": "kinetic",
+     "layout": "mid",
+     "treat": "blob",
+     "pose": "shake",
+     "face": "neutral",
+     "queries": [],
+     "title": "",
+     "text": "Nobody wakes up one day"
+    },
+    {
+     "template": "collage",
+     "t0": 2.37,
+     "t1": 5.31,
+     "things": [],
+     "kind": "media",
+     "layout": "mid",
+     "treat": "frame",
+     "pose": "cross",
+     "face": "scheming",
+     "queries": [
+      "decides to become a villain"
+     ],
+     "title": "",
+     "text": "and decides to become a villain."
+    },
+    {
+     "template": "collage",
+     "t0": 5.31,
+     "t1": 7.39,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "sticker",
+     "pose": "magnify",
+     "face": "curious",
+     "queries": [
+      "It almost always starts small"
+     ],
+     "title": "",
+     "text": "It almost always starts small,"
+    },
+    {
+     "template": "collage",
+     "t0": 7.39,
+     "t1": 10.68,
+     "things": [],
+     "kind": "kinetic",
+     "layout": "center",
+     "treat": "frame",
+     "pose": "slump",
+     "face": "pained",
+     "queries": [],
+     "title": "",
+     "text": "with one humiliation that never gets answered."
+    },
+    {
+     "template": "collage",
+     "t0": 10.68,
+     "t1": 19.77,
+     "things": [],
+     "kind": "ref",
+     "layout": "full",
+     "treat": "frame",
+     "pose": "shy",
+     "face": "embarrassed",
+     "queries": [],
+     "title": "",
+     "text": "Take the movie Joker, where a failed comedian is mocked, beaten, and ignored by everyone who was supposed to help him."
+    }
+   ],
+   "image": "scene-00.jpg"
+  },
+  {
+   "idx": 1,
+   "kind": "body",
+   "heading": "",
+   "style": "collage",
+   "env": "paper",
+   "mood": "calm",
+   "topic": "brain",
+   "transition": "fade",
+   "t0": 19.77,
+   "t1": 40.7,
+   "text": "Each time the world laughs at him instead of listening, something inside him quietly breaks a little more. Psychologists call this a slow process, not a single snap. Shame that has nowhere to go turns into anger, and anger that is never heard turns into something colder.",
+   "shots": [
+    {
+     "template": "collage",
+     "t0": 19.77,
+     "t1": 24.01,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "color",
+     "pose": "hands_up",
+     "face": "pained",
+     "queries": [
+      "Each time the world laughs at him instead of listening"
+     ],
+     "title": "",
+     "text": "Each time the world laughs at him instead of listening,"
+    },
+    {
+     "template": "collage",
+     "t0": 24.01,
+     "t1": 27.78,
+     "things": [],
+     "kind": "media",
+     "layout": "mid",
+     "treat": "blob",
+     "pose": "worry",
+     "face": "sad",
+     "queries": [
+      "something inside him quietly breaks a little more"
+     ],
+     "title": "",
+     "text": "something inside him quietly breaks a little more."
+    },
+    {
+     "template": "collage",
+     "t0": 27.78,
+     "t1": 32.37,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "frame",
+     "pose": "explain",
+     "face": "neutral",
+     "queries": [
+      "Psychologists call this a slow process, not a single snap"
+     ],
+     "title": "",
+     "text": "Psychologists call this a slow process, not a single snap."
+    },
+    {
+     "template": "collage",
+     "t0": 32.37,
+     "t1": 35.88,
+     "things": [],
+     "kind": "media",
+     "layout": "mid",
+     "treat": "blob",
+     "pose": "fist",
+     "face": "angry",
+     "queries": [
+      "Shame that has nowhere to go turns into anger"
+     ],
+     "title": "",
+     "text": "Shame that has nowhere to go turns into anger,"
+    },
+    {
+     "template": "collage",
+     "t0": 35.88,
+     "t1": 40.7,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "sticker",
+     "pose": "lean_in",
+     "face": "creepy",
+     "queries": [
+      "anger that is never heard turns into something colder"
+     ],
+     "title": "",
+     "text": "and anger that is never heard turns into something colder."
+    }
+   ],
+   "image": "scene-01.jpg"
+  },
+  {
+   "idx": 2,
+   "kind": "body",
+   "heading": "",
+   "style": "collage",
+   "env": "paper",
+   "mood": "neutral",
+   "topic": "city",
+   "transition": "fade",
+   "t0": 40.7,
+   "t1": 60.49,
+   "text": "By the time he puts on the makeup, he isn't choosing evil out of nowhere, he is finishing a story that started with everyone refusing to see him. That's the uncomfortable truth about most real villains, they were often ignored long before they were ever feared.",
+   "shots": [
+    {
+     "template": "collage",
+     "t0": 40.7,
+     "t1": 43.81,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "blob",
+     "pose": "point_r",
+     "face": "neutral",
+     "queries": [
+      "By the time he puts on the makeup"
+     ],
+     "title": "",
+     "text": "By the time he puts on the makeup,"
+    },
+    {
+     "template": "collage",
+     "t0": 43.81,
+     "t1": 46.77,
+     "things": [],
+     "kind": "media",
+     "layout": "mid",
+     "treat": "frame",
+     "pose": "ponder_l",
+     "face": "deadpan",
+     "queries": [
+      "he isn't choosing evil out of nowhere"
+     ],
+     "title": "",
+     "text": "he isn't choosing evil out of nowhere,"
+    },
+    {
+     "template": "collage",
+     "t0": 46.77,
+     "t1": 52.55,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "blob",
+     "pose": "talk_a",
+     "face": "worried",
+     "queries": [
+      "he is finishing a story that started with everyone refusing to see him"
+     ],
+     "title": "",
+     "text": "he is finishing a story that started with everyone refusing to see him."
+    },
+    {
+     "template": "collage",
+     "t0": 52.55,
+     "t1": 56.22,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "blob",
+     "pose": "stop",
+     "face": "deadpan",
+     "queries": [
+      "That's the uncomfortable truth about most real villains"
+     ],
+     "title": "",
+     "text": "That's the uncomfortable truth about most real villains,"
+    },
+    {
+     "template": "collage",
+     "t0": 56.22,
+     "t1": 60.49,
+     "things": [],
+     "kind": "media",
+     "layout": "mid",
+     "treat": "sticker",
+     "pose": "ponder",
+     "face": "pained",
+     "queries": [
+      "they were often ignored long before they were ever feared"
+     ],
+     "title": "",
+     "text": "they were often ignored long before they were ever feared."
+    }
+   ],
+   "image": "scene-02.jpg"
+  },
+  {
+   "idx": 3,
+   "kind": "body",
+   "heading": "",
+   "style": "collage",
+   "env": "paper",
+   "mood": "curious",
+   "topic": "city",
+   "transition": "fade",
+   "t0": 60.49,
+   "t1": 70.3,
+   "text": "So maybe the real question isn't how someone becomes evil, it's how many warning signs everyone around them chose not to see.",
+   "shots": [
+    {
+     "template": "collage",
+     "t0": 60.49,
+     "t1": 65.05,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "frame",
+     "pose": "idea",
+     "face": "curious",
+     "queries": [
+      "maybe the real question isn't how someone becomes evil"
+     ],
+     "title": "",
+     "text": "So maybe the real question isn't how someone becomes evil,"
+    },
+    {
+     "template": "collage",
+     "t0": 65.05,
+     "t1": 70.3,
+     "things": [],
+     "kind": "media",
+     "layout": "mid",
+     "treat": "frame",
+     "pose": "nod_yes",
+     "face": "determined",
+     "queries": [
+      "it's how many warning signs everyone around them chose not to see"
+     ],
+     "title": "",
+     "text": "it's how many warning signs everyone around them chose not to see."
+    }
+   ],
+   "image": "scene-03.jpg"
+  }
+ ],
+ "total": 70.3
+}

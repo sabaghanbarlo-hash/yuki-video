@@ -135,3 +135,20 @@ and simple cartoon people acting out the line. A memory of the last pictures kee
 Every noun/verb in a beat that has a picture (~1,370 icons: bed, brain, phone, calendar, trophy, stressed face ...) pops up as a sticker at the moment it is said,
 next to the cartoon person acting the line. Icons are Twemoji graphics (CC-BY 4.0, credit added to the `.credits.txt` / YouTube description automatically) with Emojibase keywords (MIT).
 Rebuild/extend the pack with `tools/build_icons.py`. The page colour is `#F6E2C8` (`PAPER` in `lab/collage.py`).
+
+## Animated text cards and real references (Collage look)
+
+The drawn animation and Yuki stay the main thing. Now and then (at most about 2 beats in 6) the picture next to her changes into something else:
+
+- **Animated text cards** (`lab/motion_text.py`): a dark warm card where the words appear as they are spoken and the key words glow amber.
+  The director picks the style from what the beat says: a question / hook (`words`), "maybe X, maybe Y, or maybe Z" (`cards` that light up one by one),
+  "here's something most people don't realize" (`statement`), "X isn't about being A, B or C" (`stack`), "it's about ..." (underlined pivot).
+  Force one with `[kinetic: cards]` (or `words`, `statement`, `stack`), choose the glowing words with `[hl: don't realize]`, skip with `[kinetic: off]`.
+- **Real references** (`lab/refs.py`): when the script names a film, series, person or painting the video shows the real thing with a small title tag:
+  `[movie: Inception (2010)]` `[series: Better Call Saul]` `[person: Ursula K. Le Guin]` `[painting: The Starry Night]` `[photo: Stanford prison experiment]`.
+  Without cues it also spots "the movie Inception", "psychologist Daniel Kahneman", "the painting The Starry Night". Films/series show up to 4 scenes with a film look
+  (needs the free key `TMDB_API_KEY` as a repository secret; without it the Wikipedia picture is used); people and paintings come from Wikipedia / Wikimedia Commons (free licences).
+  **Your own clips**: put a video into `media/clips/` and use `[clip: file:jaws.mp4 @30]` (starts at second 30), or name the file like the film (`inception.mp4`) and it is used automatically.
+  If nothing is found the beat is drawn as before. Credits go to `<video>.credits.txt`.
+- Turn off: `--motion off` / `--refs off` (or `YUKI_MOTION=off`, `YUKI_REFS=off`). Try it with `scripts/motion-sample.txt`.
+- Cue note: a cue goes right after its sentence and sentences need a blank line between them (like the sample), and a year goes in brackets: `[movie: Inception (2010)]`.
