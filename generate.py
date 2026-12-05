@@ -42,6 +42,8 @@ def main():
     ap.add_argument("--audio-dir", default=None, help="folder with 001.wav, 002.wav ... one recording per sentence")
     ap.add_argument("--style", default=None, choices=["flat", "voxel", "toon", "collage"], help="force one visual style for every scene (collage = Yuki + changing pictures)")
     ap.add_argument("--media", default="drawn", choices=["auto", "ai", "stock", "local", "drawn"], help="collage pictures: auto (yours > AI > stock > drawn), ai, stock, local (media/ folder only) or drawn (offline)")
+    ap.add_argument("--motion", default=None, choices=["on", "off"], help="animated text cards in the Collage look (default on; off = the old look exactly)")
+    ap.add_argument("--refs", default=None, choices=["on", "off"], help="real pictures / clips of films, people and paintings the script names (default on; needs internet, TMDB_API_KEY is optional)")
     ap.add_argument("--format", default="long", choices=["long", "short"], help="long = 1280x720 YouTube video (default); short = 720x1280 vertical YouTube Short (Collage look)")
     ap.add_argument("--seed", type=int, default=0, help="change it to get a different arrangement of the same script")
     ap.add_argument("--max-scenes", type=int)
@@ -52,6 +54,8 @@ def main():
     args = ap.parse_args()
 
     from lab import fmt as FM
+    from lab import motion_text as MT
+    MT.configure(motion=None if args.motion is None else args.motion == "on", refs=None if args.refs is None else args.refs == "on")
     FM.set_format(args.format)
     if args.format == "short":
         args.style = "collage"                                   # Shorts are always the Collage look ("college" videos), drawn vertically

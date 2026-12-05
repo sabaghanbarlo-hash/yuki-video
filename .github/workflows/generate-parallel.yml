@@ -207,6 +207,7 @@ jobs:
       NAME: ${{ needs.plan.outputs.name }}
       UPLOAD: ${{ github.event.inputs.upload }}
       PRIVACY: private
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}      # optional: film / series scenes for [movie: ...] references
     steps:
       - uses: actions/checkout@v4
         with:

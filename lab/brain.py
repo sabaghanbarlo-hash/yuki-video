@@ -92,6 +92,7 @@ Allowed values (anything else is ignored):
 {gl}
  icon_words: up to 3 simple concrete English nouns for objects the phrase names or clearly implies, e.g. "phone", "bed", "calendar"; [] if none.
  place: optional, one of {", ".join(sorted(PLACES))} - only if the phrase clearly happens somewhere, else null.
+ references: [] normally. ONLY when the phrase clearly names a specific film, TV series/anime, real person or famous artwork, one item {{"type":"movie|tv|person|art","query":"exact title or full name","year":<int or null>}}.
  action: optional, what a cartoon person in the picture does: one of {", ".join(sorted(ACTIONS))}, else null.
 Be specific and varied: do not give every phrase the same face, pose or drawing."""
 
@@ -160,6 +161,12 @@ def _clean(e):
     iw = [w for w in iw if w and len(w) < 24][:3]
     if iw:
         out["icon_words"] = iw
+    refs = []
+    for r in (e.get("references") or [])[:1]:
+        if isinstance(r, dict) and isinstance(r.get("query"), str) and 2 <= len(r["query"]) <= 50 and str(r.get("type")) in ("movie", "tv", "person", "art", "photo"):
+            refs.append(dict(type=r["type"], query=r["query"].strip(), year=r.get("year") if isinstance(r.get("year"), int) else None))
+    if refs:
+        out["refs"] = refs
     if str(e.get("place") or "").lower() in PLACES:
         out["place"] = str(e["place"]).lower()
     if str(e.get("action") or "").lower() in ACTIONS:
