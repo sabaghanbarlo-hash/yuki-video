@@ -251,7 +251,8 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
     sents = scene["sentences"]
     cues = scene["cues"]
     topic = scene.get("topic") or "generic"
-    st = dict(prev_scene["_cc"]) if prev_scene and prev_scene.get("_cc") else dict(side="r", layout=None, treat=None, enter=None, kind=None, query="", queries=None, stock=None, seed=1, n=0, pose="rest", face="neutral", flip=False, since_rich=9, since_ref=9, run=0, recent=[])
+    st = dict(prev_scene["_cc"]) if prev_scene and prev_scene.get("_cc") else dict(side="r", layout=None, treat=None, enter=None, kind=None, query="", queries=None, stock=None, seed=1, n=0, pose="rest", face="neutral", flip=False, since_rich=9, since_ref=9, run=0, recent=[], recent_ref=[])
+    st.setdefault("recent_ref", [])
     shots = []
     for si, s in enumerate(sents):
         text = s["text"].strip()
@@ -304,8 +305,9 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
                         print(f"  [refs] skipped ({type(e).__name__}: {e})", flush=True)
                         ref = None
                     explicit_ref = any(get(k) for k in ("clip", "movie", "film", "series", "anime", "tv", "person", "photo", "painting", "art", "artwork", "ref"))
-                    if ref and not explicit_ref and (st["since_ref"] < 3 or sum(st["recent"][-6:]) >= 2):
-                        ref = None                                         # a real picture every few beats, not on every one
+                    if ref and not explicit_ref and (st["since_ref"] < 3 or sum(st["recent_ref"][-8:]) >= 2):
+                        ref = None                                         # a real picture every few beats, not on every one (spaced on its own count, so
+                                                                            # animated-text cards never use up the budget a movie/person/painting needed)
                 if ref:
                     kind = "ref"
                 elif MT.motion_on() and kind != "stat":
@@ -457,7 +459,8 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
                       pose=pose, face=face, flip=flip,
                       since_rich=0 if kind in ("kinetic", "ref", "stat", "text") else st["since_rich"] + 1, since_ref=0 if kind == "ref" else st["since_ref"] + 1,
                       run=st["run"] + 1 if kind == "kinetic" else 0,
-                      recent=(st["recent"] + [1 if kind in ("kinetic", "ref") else 0])[-8:])
+                      recent=(st["recent"] + [1 if kind in ("kinetic", "ref") else 0])[-8:],
+                      recent_ref=(st["recent_ref"] + [1 if kind == "ref" else 0])[-8:])
     # every shot knows how Yuki looked just before it (her arms ease from there)
     prev = prev_scene["shots"][-1] if prev_scene and prev_scene.get("shots") else None
     for sh in shots:
