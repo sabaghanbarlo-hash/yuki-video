@@ -109,6 +109,22 @@ def detect(txt, get=lambda k: None, hint_refs=None):
         d = mk("art", m.group(1))
         if d:
             return d
+    # a title named the way people actually talk, not "the movie X": "Zuko from Avatar: The Last Airbender", "in Star Wars",
+    # "John Carpenter's The Thing" (keep only the part after 's), "that's where Whiplash comes in", "talk about The Incredibles"
+    for rx in (rf"'s\s+({TITLE})(?=[\s,.!?:;]|$)",
+               rf"\bfrom\s+({TITLE})(?=[\s,.!?:;]|$)",
+               rf"\bin\s+({TITLE})(?=[\s,.!?:;]|$)",
+               rf"(?i:talk(?:ing)? about|think of|turn to|consider|explore|take)\s+({TITLE})\b",
+               rf"({TITLE})\s+comes?\s+in\b"):
+        m = re.search(rx, txt)
+        if m:
+            title = m.group(1)
+            if (NOT_NAMES.match(title) and len(title.split()) == 1) or title.lower() in BAD_TITLES or len(title.split()) > 8:
+                continue
+            kind = "tv" if re.search(r"(?i)\b(series|show|sitcom|anime|miniseries|episode|season|cartoon)\b", txt) else "movie"
+            d = mk(kind, title)
+            if d:
+                return d
     return None
 
 
