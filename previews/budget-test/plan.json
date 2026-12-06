@@ -1,0 +1,223 @@
+{
+ "title": "Why we lie to ourselves",
+ "scenes": [
+  {
+   "idx": 0,
+   "kind": "body",
+   "heading": "",
+   "style": "collage",
+   "env": "paper",
+   "mood": "neutral",
+   "topic": "city",
+   "transition": "fade",
+   "t0": 0.0,
+   "t1": 11.7,
+   "text": "Here is something most people don't realize. It's not laziness, it's not stupidity, and it's not even dishonesty. It's protection, plain and simple.",
+   "shots": [
+    {
+     "template": "collage",
+     "t0": 0.0,
+     "t1": 3.77,
+     "things": [],
+     "kind": "kinetic",
+     "layout": "full",
+     "treat": "color",
+     "pose": "lean_in",
+     "face": "cheeky",
+     "queries": [],
+     "title": "",
+     "text": "Here is something most people don't realize."
+    },
+    {
+     "template": "collage",
+     "t0": 3.77,
+     "t1": 8.75,
+     "things": [],
+     "kind": "kinetic",
+     "layout": "mid",
+     "treat": "frame",
+     "pose": "talk_a",
+     "face": "smile",
+     "queries": [],
+     "title": "",
+     "text": "It's not laziness, it's not stupidity, and it's not even dishonesty."
+    },
+    {
+     "template": "collage",
+     "t0": 8.75,
+     "t1": 11.7,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "frame",
+     "pose": "fist",
+     "face": "determined",
+     "queries": [
+      "It's protection, plain and simple"
+     ],
+     "title": "",
+     "text": "It's protection, plain and simple."
+    }
+   ],
+   "image": "scene-00.jpg"
+  },
+  {
+   "idx": 1,
+   "kind": "body",
+   "heading": "",
+   "style": "collage",
+   "env": "paper",
+   "mood": "neutral",
+   "topic": "brain",
+   "transition": "fade",
+   "t0": 11.7,
+   "t1": 33.39,
+   "text": "Think of it this way: your mind would rather feel safe than feel true. That single idea explains so much of what looks confusing from the outside. Take the movie The Truman Show, where a man lives his entire life inside a lie built just to keep him comfortable.",
+   "shots": [
+    {
+     "template": "collage",
+     "t0": 11.7,
+     "t1": 13.92,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "blob",
+     "pose": "idea",
+     "face": "inspired",
+     "queries": [
+      "Think of it this way"
+     ],
+     "title": "",
+     "text": "Think of it this way:"
+    },
+    {
+     "template": "collage",
+     "t0": 13.92,
+     "t1": 18.16,
+     "things": [],
+     "kind": "media",
+     "layout": "split",
+     "treat": "blob",
+     "pose": "heart",
+     "face": "serene",
+     "queries": [
+      "your mind would rather feel safe",
+      "feel true"
+     ],
+     "title": "",
+     "text": "your mind would rather feel safe than feel true."
+    },
+    {
+     "template": "collage",
+     "t0": 18.16,
+     "t1": 20.1,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "frame",
+     "pose": "thumbs_up",
+     "face": "smile",
+     "queries": [
+      "That single idea explains"
+     ],
+     "title": "",
+     "text": "That single idea explains"
+    },
+    {
+     "template": "collage",
+     "t0": 20.1,
+     "t1": 23.91,
+     "things": [],
+     "kind": "media",
+     "layout": "mid",
+     "treat": "blob",
+     "pose": "ponder",
+     "face": "confused",
+     "queries": [
+      "much of what looks confusing from the outside"
+     ],
+     "title": "",
+     "text": "so much of what looks confusing from the outside."
+    },
+    {
+     "template": "collage",
+     "t0": 23.91,
+     "t1": 33.39,
+     "things": [],
+     "kind": "ref",
+     "layout": "full",
+     "treat": "frame",
+     "pose": "present",
+     "face": "neutral",
+     "queries": [],
+     "title": "",
+     "text": "Take the movie The Truman Show, where a man lives his entire life inside a lie built just to keep him comfortable."
+    }
+   ],
+   "image": "scene-01.jpg"
+  },
+  {
+   "idx": 2,
+   "kind": "body",
+   "heading": "",
+   "style": "collage",
+   "env": "paper",
+   "mood": "neutral",
+   "topic": "brain",
+   "transition": "fade",
+   "t0": 33.39,
+   "t1": 48.18,
+   "text": "The psychologist Leon Festinger called this cognitive dissonance, the discomfort of holding two beliefs that contradict each other. So the next time you catch yourself making excuses, ask what you are really protecting.",
+   "shots": [
+    {
+     "template": "collage",
+     "t0": 33.39,
+     "t1": 41.4,
+     "things": [],
+     "kind": "kinetic",
+     "layout": "mid",
+     "treat": "blob",
+     "pose": "explain",
+     "face": "smile",
+     "queries": [],
+     "title": "This cognitive dissonance",
+     "text": "The psychologist Leon Festinger called this cognitive dissonance, the discomfort of holding two beliefs that contradict each other."
+    },
+    {
+     "template": "collage",
+     "t0": 41.4,
+     "t1": 45.11,
+     "things": [],
+     "kind": "media",
+     "layout": "full",
+     "treat": "frame",
+     "pose": "surprise",
+     "face": "embarrassed",
+     "queries": [
+      "the next time you catch yourself making excuses"
+     ],
+     "title": "",
+     "text": "So the next time you catch yourself making excuses,"
+    },
+    {
+     "template": "collage",
+     "t0": 45.11,
+     "t1": 48.18,
+     "things": [],
+     "kind": "media",
+     "layout": "mid",
+     "treat": "blob",
+     "pose": "lean_in",
+     "face": "starry",
+     "queries": [
+      "ask what you are really protecting"
+     ],
+     "title": "",
+     "text": "ask what you are really protecting."
+    }
+   ],
+   "image": "scene-02.jpg"
+  }
+ ],
+ "total": 48.2
+}
