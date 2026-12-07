@@ -269,7 +269,8 @@ def synth_voicestudio(text, ref, tmp, speed=1.0, steps=16, emotion=None, instruc
                 best = None
                 for take in range(4):                                  # a take with a dragged word is simply recorded again, like an actor would
                     torch.manual_seed(1000 * take + int(key[:6], 16) % 997)
-                    wav = m.generate(**kw)[0].detach().cpu().reshape(1, -1)
+                    out0 = m.generate(**kw)[0]
+                    wav = out0.detach().cpu().reshape(1, -1) if hasattr(out0, "detach") else torch.from_numpy(np.asarray(out0)).float().reshape(1, -1)
                     raw = cache / f"{key}_raw.wav"
                     torchaudio.save(str(raw), wav, m.sampling_rate)
                     to_wav(raw, cache / f"{key}_take.wav")
