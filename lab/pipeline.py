@@ -471,6 +471,20 @@ def _render_chunk(job):
     return idx, f1 - f0
 
 
+def _chunk_is_done(path, n_frames_expected):
+    """A chunk from a previous (interrupted) attempt is only trusted if ffprobe can decode the
+    exact number of frames it should have - a chunk killed mid-write is shorter or unreadable."""
+    if not path.exists() or path.stat().st_size < 1024:
+        return False
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                             "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", str(path)],
+                            capture_output=True, text=True, timeout=60)
+        return r.returncode == 0 and int(r.stdout.strip() or -1) == n_frames_expected
+    except Exception:
+        return False
+
+
 def render_video(plan, mouth, amp, total, audio, out_path, tmp, workers=None, progress=True):
     import multiprocessing as mp
     tmp = Path(tmp); out_path = Path(out_path)
@@ -483,16 +497,27 @@ def render_video(plan, mouth, amp, total, audio, out_path, tmp, workers=None, pr
     workers = workers or max(1, min(os.cpu_count() or 2, 4))
     t0 = time.time()
     done = 0
+    # Resume support: a long render that gets cut off by the workflow's time limit and auto-continues
+    # used to re-render every chunk from frame 0 on the next attempt, wasting all prior progress.
+    # Chunks already finished (and verified intact) in .work/ from an earlier attempt are kept as-is.
+    pending = []
+    for j in jobs:
+        if _chunk_is_done(j[3], j[2] - j[1]):
+            done += j[2] - j[1]
+        else:
+            pending.append(j)
+    if done:
+        print(f"  resuming: {len(jobs) - len(pending)}/{len(jobs)} chunks already rendered, skipping ({done}/{n_frames} frames)", flush=True)
     ctx = mp.get_context("fork")
     if workers == 1:
         _init_worker(plan, mouth, amp, None)
-        for j in jobs:
+        for j in pending:
             _render_chunk(j); done += j[2] - j[1]
             print(f"  frames {done}/{n_frames}  ({time.time() - t0:.0f}s)", flush=True)
-    else:
+    elif pending:
         _G["plan"] = plan
         with ctx.Pool(workers, initializer=_init_worker, initargs=(plan, mouth, amp, None)) as pool:
-            for idx, n in pool.imap_unordered(_render_chunk, jobs):
+            for idx, n in pool.imap_unordered(_render_chunk, pending):
                 done += n
                 print(f"  frames {done}/{n_frames}  ({time.time() - t0:.0f}s)", flush=True)
     lst = tmp / "chunks.txt"
