@@ -92,7 +92,7 @@ Allowed values (anything else is ignored):
 {gl}
  icon_words: up to 3 simple concrete English nouns for objects the phrase names or clearly implies, e.g. "phone", "bed", "calendar"; [] if none.
  place: optional, one of {", ".join(sorted(PLACES))} - only if the phrase clearly happens somewhere, else null.
- references: [] normally. ONLY when the phrase clearly names a specific film, TV series/anime, real person or famous artwork, one item {{"type":"movie|tv|person|art","query":"exact title or full name","year":<int or null>}}.
+ references: a real, findable movie/TV/art reference for this phrase, in TWO cases - (1) the phrase clearly NAMES a specific film, TV series/anime, real person or famous artwork, or (2) it does not name one but a specific, well-known, iconic work would genuinely and vividly illustrate the idea the phrase is making (e.g. a line about always wanting to be the hero as a kid could reference a classic hero's-journey film). For case (2) pick something famous enough to be instantly recognized and easy to find - never an obscure or invented title - and only when the fit is specific and strong, not a vague or generic association; when nothing fits that well, use []. One item: {{"type":"movie|tv|person|art","query":"exact title or full name","year":<int or null>}}.
  action: optional, what a cartoon person in the picture does: one of {", ".join(sorted(ACTIONS))}, else null.
 Be specific and varied: do not give every phrase the same face, pose or drawing."""
 
