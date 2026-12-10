@@ -78,6 +78,15 @@ def _system_prompt():
     from . import entities as E
     things = sorted(set(E.ENTITY_FN) & set(GLOSS)) + sorted(n for n in E.ENTITY_FN if n not in GLOSS)
     gl = "\n".join(f"  {n}: {GLOSS.get(n, '')}".rstrip(": ") for n in things)
+    from . import refs as RF
+    fill = ("\nFILM-FILLED VIDEO (overrides the references rule above): the whole video shows film and series scenes, so give a reference for EVERY phrase. "
+            "Choose a well-known movie or TV series that fits the idea, keep the same one for neighbouring phrases about the same point (about 3 to 8 phrases), "
+            "then move to another so the video stays varied. Use only type movie or tv unless the phrase names a person or artwork.") if RF.fill_on() else ""
+    return fill_prompt_base(gl, things) + fill
+
+
+def fill_prompt_base(gl, things):
+    from . import entities as E
     return f"""You are the art director of a cartoon explainer channel. A cartoon girl, Yuki, narrates; beside her a picture appears for every short phrase of the script.
 Your job, for each numbered phrase: understand what it MEANS in context, then choose how Yuki reacts and what drawing would EXPLAIN the idea to a viewer (not merely decorate it).
 Think about negation ("you don't have to worry" is relief), irony, abstract ideas (use a visual metaphor) and the story so far.

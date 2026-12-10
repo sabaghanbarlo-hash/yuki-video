@@ -209,6 +209,8 @@ jobs:
       UPLOAD: ${{ github.event.inputs.upload }}
       PRIVACY: private
       TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}      # optional: film / series scenes for [movie: ...] references
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}  # the art director that picks a film for each part of the script
+      YUKI_FILM_FILL: ${{ vars.YUKI_FILM_FILL }}
     steps:
       - uses: actions/checkout@v4
         with:

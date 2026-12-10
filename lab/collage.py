@@ -477,6 +477,8 @@ class CollageStage:
             fg = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
             back.paste(fg, ((bw - fg.width) // 2, (bh - fg.height) // 2))
             cover = back
+        if len(self._base) > 80:                                   # a film-filled video uses many pictures: do not keep them all
+            self._base.clear()
         self._base[key] = cover
         return cover
 
@@ -695,7 +697,7 @@ class CollageStage:
         ox, oy = Y.draw_figure(layer, x, fy, s, pose=shot["pose"], prev_pose=pp, blend=blend, t=t_abs, face=shot["face"], amp=mouth, vis=vis,
                                gaze=shot["gaze"], tilt=shot["tilt"], flip=shot["flip"], hop=hop)
         if shot["layout"] == "fullbleed":                            # a soft paper-white halo so she reads on a busy picture
-            a = layer.getchannel("A").filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(5))
+            a = layer.getchannel("A").reduce(4).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.25)).resize((W, H), Image.BILINEAR)   # worked out small: full size is far too slow for a whole video
             halo = Image.new("RGBA", (W, H), (250, 246, 238, 0)); halo.putalpha(a.point(lambda v: min(255, int(v * 1.15))))
             frame.alpha_composite(halo)
         frame.alpha_composite(layer)

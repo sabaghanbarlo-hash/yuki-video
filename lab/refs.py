@@ -51,6 +51,48 @@ def _clean_title(t):
     return t
 
 
+def fill_on():
+    """Film-filled videos (the default): a film picture stays behind Yuki for the whole video. Repository variable YUKI_FILM_FILL=off goes back."""
+    return (os.environ.get("YUKI_FILM_FILL") or "on").strip().lower() not in ("off", "0", "no", "false")
+
+
+def fill(plan):
+    """Every drawn beat of a collage video shows a scene of the film being talked about, full screen. Text cards and number cards stay."""
+    shots = [sh for sc in plan["scenes"] if sc.get("style") == "collage" for sh in sc["shots"]]
+
+    def stills(sh):
+        r = sh.get("ref")
+        return r if sh.get("kind") == "ref" and r and not r.get("clip") and r.get("kind") == "stills" and r.get("paths") else None
+
+    cur = next((stills(s) for s in shots if stills(s)), None)       # beats before the first film borrow the first film
+    if cur is None:
+        M.log("film fill: no film pictures were found, so the video stays drawn")
+        return plan
+    used, n, last = {}, 0, None
+    for sh in shots:
+        if sh.get("kind") == "ref" and sh.get("ref") and not stills(sh):     # your own clip, a portrait, a painting
+            sh["layout"] = "fullbleed" if sh["ref"].get("clip") else sh["layout"]
+            last = None
+            continue
+        own = stills(sh)
+        if own:
+            cur = own
+        elif sh.get("kind") == "kinetic" or sh.get("kind") == "stat":
+            last = None
+            continue
+        k = cur["title"]
+        i = used.get(k, 0)
+        used[k] = i + 1
+        sh["ref"] = {**cur, "paths": [cur["paths"][i % len(cur["paths"])]]}
+        sh.update(kind="ref", layout="fullbleed", treat="frame", enter="cut" if k == last else "fade")
+        if not own:
+            sh["cut_sfx"] = None
+        last = k
+        n += 1
+    M.log(f"film fill: {n}/{len(shots)} beats show film pictures ({len(used)} titles)")
+    return plan
+
+
 def detect(txt, get=lambda k: None, hint_refs=None):
     """-> dict(type=movie|tv|person|art|photo|clip, query, year, source) or None.  `get(key)` reads the beat's cues."""
     def mk(typ, q, year=None, **kw):
@@ -315,7 +357,7 @@ def local_clip(ref, local_dir):
 def fetch(ref, cache_dir, local_dir):
     """-> dict(kind=stills|photo|clip, paths, title, tag, credit, clip=dict(path, start)) or None."""
     cache = Path(cache_dir); cache.mkdir(parents=True, exist_ok=True)
-    key = hashlib.md5(f"ref2|{ref['type']}|{ref['query']}|{ref.get('year')}".encode()).hexdigest()[:16]
+    key = hashlib.md5(f"ref2{'f' if fill_on() else ''}|{ref['type']}|{ref['query']}|{ref.get('year')}".encode()).hexdigest()[:16]
     meta = cache / f"ref-{key}.json"
     c = local_clip(ref, local_dir)
     if c is not None:                                                 # your own footage always wins
@@ -357,7 +399,7 @@ def _via_tmdb(ref, cache):
     hit = tmdb_find(ref)
     if not hit:
         raise LookupError("no match")
-    paths = tmdb_pictures(hit, cache, 4 if hit["kind"] != "person" else 1)
+    paths = tmdb_pictures(hit, cache, (16 if fill_on() else 4) if hit["kind"] != "person" else 1)
     if not paths:
         raise LookupError("no pictures")
     tag = str(hit["year"]) if hit.get("year") and hit["kind"] != "person" else ""
@@ -409,9 +451,10 @@ def _via_commons(ref, cache):
 
 
 # ------------------------------------------------------------------ 4. the whole plan
-def prefetch(plan, cache_dir=".work/refs", local_dir="media", budget=240.0):
+def prefetch(plan, cache_dir=".work/refs", local_dir="media", budget=None):
     """Fetch every reference shot's pictures before rendering.  A shot whose reference cannot be found goes back to being a normal drawn picture."""
     import time
+    budget = budget or (900.0 if fill_on() else 240.0)
     t0 = time.time()
     credits, got, total = [], 0, 0
     seen = {}
@@ -448,6 +491,8 @@ def prefetch(plan, cache_dir=".work/refs", local_dir="media", budget=240.0):
     if total:
         M.log(f"{got}/{total} references found")
     plan["credits"] = sorted(set(plan.get("credits", []) + credits))
+    if fill_on():
+        fill(plan)
     return plan
 
 
