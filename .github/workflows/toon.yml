@@ -67,6 +67,7 @@ jobs:
             test -f "$SCRIPT_FILE" || { echo "::error::$SCRIPT_FILE not found"; exit 1; }
             cp "$SCRIPT_FILE" toon/scripts/web-input.txt
           fi
+          sudo add-apt-repository -y universe >/dev/null 2>&1 || true
           sudo apt-get update -y >/dev/null 2>&1 || true
           sudo apt-get install -y fontconfig libgl1 libegl1 libfontconfig1 >/dev/null 2>&1 || true
           pip install -q -r toon/requirements.txt
@@ -104,6 +105,7 @@ jobs:
           path: toon/scripts
       - name: Dependencies
         run: |
+          sudo add-apt-repository -y universe >/dev/null 2>&1 || true
           sudo apt-get update -y >/dev/null 2>&1 || true
           sudo apt-get install -y ffmpeg espeak-ng fontconfig libgl1 libegl1 libfontconfig1 >/dev/null 2>&1 || true
       - uses: actions/setup-python@v5
@@ -178,6 +180,7 @@ jobs:
           path: toon/.work/web-input/voice
       - name: Dependencies
         run: |
+          sudo add-apt-repository -y universe >/dev/null 2>&1 || true
           sudo apt-get update -y >/dev/null 2>&1 || true
           sudo apt-get install -y ffmpeg espeak-ng fontconfig libgl1 libegl1 libfontconfig1 >/dev/null 2>&1 || true
       - uses: actions/setup-python@v5

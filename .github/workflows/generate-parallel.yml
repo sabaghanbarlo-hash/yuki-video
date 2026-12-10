@@ -151,6 +151,7 @@ jobs:
       - name: System dependencies
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources /etc/apt/sources.list.d/mono-official-stable.list
+          sudo add-apt-repository -y universe >/dev/null 2>&1 || true
           for i in 1 2 3; do
             sudo apt-get update -y -o Acquire::Retries=3 || true
             sudo apt-get install -y ffmpeg espeak-ng && break
@@ -233,6 +234,7 @@ jobs:
       - name: System dependencies
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources /etc/apt/sources.list.d/mono-official-stable.list
+          sudo add-apt-repository -y universe >/dev/null 2>&1 || true
           for i in 1 2 3; do
             sudo apt-get update -y -o Acquire::Retries=3 || true
             sudo apt-get install -y ffmpeg espeak-ng && break
