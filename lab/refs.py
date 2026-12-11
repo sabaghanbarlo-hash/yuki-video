@@ -56,7 +56,68 @@ def fill_on():
     return (os.environ.get("YUKI_FILM_FILL") or "on").strip().lower() not in ("off", "0", "no", "false")
 
 
-def fill(plan):
+LEAD_WORDS = {"take", "meet", "consider", "imagine", "think", "like", "even", "then", "remember", "watch", "specifically", "also", "look", "enter", "or", "so", "now", "see", "when", "just"}
+
+
+def characters(plan, cache_dir, deadline):
+    """Works out who each beat is about (shot["who"]) and fetches pictures of them -> {(film title, name): [paths]}."""
+    import time
+    from . import characters as CH
+    shots = [sh for sc in plan["scenes"] if sc.get("style") == "collage" for sh in sc["shots"]]
+    films, hints = {}, {}
+    for sh in shots:
+        r = sh.get("ref")
+        if sh.get("kind") != "ref" or not r or r.get("rtype", r.get("type")) not in ("movie", "tv"):
+            continue
+        films.setdefault(r["title"], r)
+        name = r.get("subject")
+        if not name:                                                  # no art director: "Zuko from Avatar", "Terence Fletcher from Whiplash"
+            m = re.search(rf"\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+from\s+(?:[Tt]he\s+)?{re.escape(re.sub(r'^The ', '', r['title']).split()[0].rstrip(':'))}", sh.get("text", ""))
+            name = m.group(1) if m else None
+            if name:
+                w = name.split()
+                if w[0].lower() in LEAD_WORDS or w[0].lower() in BAD_TITLES:
+                    w = w[1:]
+                name = " ".join(w) or None
+        if name:
+            sh["named_who"] = name
+            hints.setdefault((r["title"], name), r.get("wiki"))
+    # carry the character through the lines that follow ("he", "his story") until another one, or another film, comes up
+    title, who, quiet = None, None, 0
+    for sh in shots:
+        r = sh.get("ref") if sh.get("kind") == "ref" else None
+        if r and r.get("title") in films and r["title"] != title:
+            title, who = r["title"], None
+        said = [(t, n) for t, n in hints if re.search(rf"\b{re.escape(n.split()[-1])}\b", sh.get("text", ""))]
+        if sh.get("named_who") and title:
+            who = sh["named_who"]
+        elif said:
+            title, who = said[0]
+        quiet = 0 if (sh.get("named_who") or said) else quiet + 1
+        if quiet > 8:                                                 # nobody has mentioned them for a while: stop showing them
+            who = None
+        sh["who"] = (title, who) if who else None
+    pics = {}
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(item):
+        (t, name), wiki = item
+        if time.time() > deadline:
+            return (t, name), []
+        try:
+            got = CH.pictures(name, t, cache_dir, wiki, films[t].get("paths") or [])
+        except Exception as e:
+            M.log(f"character {name!r}: {type(e).__name__} {e}")
+            got = []
+        M.log(f"character {name!r} ({t}): {len(got)} pictures")
+        return (t, name), got
+
+    with ThreadPoolExecutor(4) as ex:                                 # four at a time
+        pics = dict(ex.map(one, list(hints.items())))
+    return pics
+
+
+def fill(plan, pics=None):
     """A mix of three things, in about equal shares: Yuki's own drawn animation, animated text, and film scenes (or your own clips).
     A film you name in the script always shows. No kind comes twice in a row unless the script asks for it."""
     from . import motion_text as MT
@@ -70,12 +131,21 @@ def fill(plan):
 
     cur = next((film(s) for s in shots if film(s)), None)           # beats before the first film borrow the first film
     count = dict(anim=0, film=0, text=0)
+    films = {r["title"]: r for r in (film(s) for s in shots) if r}
+    pics = pics or {}
     used, prev, shown = {}, None, 0
     for sh in shots:
         own = film(sh)
         if own:
             cur = own
         card, pick = None, None
+        who = sh.get("who")
+        mine = None                                                 # what this beat may show on screen
+        if who:
+            base = films.get(who[0])
+            mine = {**base, "paths": pics[who], "kind": "stills", "clip": None} if base and pics.get(who) else None
+        else:
+            mine = cur
         kind = sh.get("kind")
         named = kind == "ref" and sh.get("ref") and sh["ref"].get("source") != "llm"
         if named:
@@ -87,7 +157,7 @@ def fill(plan):
         else:
             if MT.motion_on():
                 card = sh.get("mt") if kind == "kinetic" else (MT.plan(sh["text"]) or MT.plan(sh["text"], forced="words"))
-            can = [c for c, ok in (("anim", True), ("film", cur is not None), ("text", card is not None)) if ok and c != prev]
+            can = [c for c, ok in (("anim", True), ("film", mine is not None), ("text", card is not None)) if ok and c != prev]
             pick = min(can, key=lambda c: count[c])                  # whichever is furthest behind
         count[pick] += 1
         prev = pick
@@ -95,13 +165,23 @@ def fill(plan):
         if pick == "film":
             if named and not own:                                    # a portrait or a painting you named: leave it as it is
                 continue
-            k = cur["title"]
+            src = mine if who else cur
+            if src is not None and who and used.get((src["title"], who[1]), 0) >= 3 * len(src["paths"]):
+                src = None                                           # we only have one or two of them: do not repeat them for ever
+            if src is None:                                          # about a character we have no picture of: draw it, never show someone else
+                count["film"] -= 1; count["anim"] += 1; prev = "anim"
+                sh.update(kind="media", ref=None, mt=None, layout="full", treat="frame")
+                continue
+            k = (src["title"], who[1] if who else None)
             i = used.get(k, 0)
             used[k] = i + 1
-            if cur.get("clip"):                                      # your own footage: carry on through it
-                ref = {**cur, "clip": dict(cur["clip"], start=cur["clip"].get("start", 0) + 4 * i)}
+            if src.get("clip"):                                      # your own footage: carry on through it
+                ref = {**src, "clip": dict(src["clip"], start=src["clip"].get("start", 0) + 4 * i)}
             else:
-                ref = {**cur, "paths": [cur["paths"][i % len(cur["paths"])]]}
+                ref = {**src, "paths": [src["paths"][i % len(src["paths"])]]}
+            if who:
+                ref["title"] = f"{who[1]}  ·  {src['title']}"
+                ref["tag"] = ""
             shown += 1
             sh.update(ref=ref, kind="ref", layout="fullbleed" if shown % 3 == 0 else "full", treat="frame", enter="fade")
         elif pick == "text" and card is not None:
@@ -111,7 +191,7 @@ def fill(plan):
             if kind != "media":
                 layout = "mid" if count["anim"] % 3 == 0 else "full"
             sh.update(kind="media", ref=None, mt=None, layout=layout, treat=("frame", "color", "blob")[count["anim"] % 3])
-    M.log(f"mix: {count['anim']} drawn animation, {count['text']} animated text, {count['film']} film beats ({len(used)} titles)")
+    M.log(f"mix: {count['anim']} drawn animation, {count['text']} animated text, {count['film']} film beats ({len({k[0] for k in used})} titles)")
     return plan
 
 
@@ -140,6 +220,7 @@ def detect(txt, get=lambda k: None, hint_refs=None):
         if isinstance(r, dict) and r.get("query"):
             d = mk(r.get("type") if r.get("type") in ("movie", "tv", "person", "art", "photo") else "photo", r["query"], r.get("year"), source="llm")
             if d:
+                d.update({k: r[k] for k in ("subject", "wiki") if r.get(k)})
                 return d
     # then the words themselves
     for rx in (rf'(?:the\s+)?{FILM_WORD}\s+(?:called\s+|titled\s+|named\s+)?["“]([^"”]{{2,50}})["”]',
@@ -514,7 +595,7 @@ def prefetch(plan, cache_dir=".work/refs", local_dir="media", budget=None):
         M.log(f"{got}/{total} references found")
     plan["credits"] = sorted(set(plan.get("credits", []) + credits))
     if fill_on():
-        fill(plan)
+        fill(plan, characters(plan, cache_dir, time.time() + 1200))
     return plan
 
 

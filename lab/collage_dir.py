@@ -306,10 +306,10 @@ def plan_shots(scene, rng, prev_scene, first_overall=False):
                         ref = None
                     explicit_ref = any(get(k) for k in ("clip", "movie", "film", "series", "anime", "tv", "person", "photo", "painting", "art", "artwork", "ref"))
                     if ref and RF.fill_on():
-                        if not explicit_ref and ref.get("source") == "llm" and ref["query"] == st.get("film"):
+                        if not explicit_ref and ref.get("source") == "llm" and (ref["query"], ref.get("subject")) == st.get("film"):
                             ref = None                                 # same film as before: refs.fill keeps showing it, text cards stay free
                         else:
-                            st["film"] = ref["query"]
+                            st["film"] = (ref["query"], ref.get("subject"))
                     elif ref and not explicit_ref and (st["since_ref"] < 3 or sum(st["recent_ref"][-8:]) >= 2):
                         ref = None                                         # a real picture every few beats, not on every one
                 if ref:
