@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
-      - run: python -u tools/check_characters.py scripts/video-12110833.txt
+      - run: python -u tools/check_characters.py scripts/video-11261221.txt
