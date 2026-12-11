@@ -174,7 +174,9 @@ def _clean(e):
     if iw:
         out["icon_words"] = iw
     refs = []
-    for r in (e.get("references") or [])[:1]:
+    rl = e.get("references")
+    rl = [rl] if isinstance(rl, dict) else (rl if isinstance(rl, list) else [])
+    for r in rl[:1]:
         if isinstance(r, dict) and isinstance(r.get("query"), str) and 2 <= len(r["query"]) <= 50 and str(r.get("type")) in ("movie", "tv", "person", "art", "photo"):
             refs.append(dict(type=r["type"], query=r["query"].strip(), year=r.get("year") if isinstance(r.get("year"), int) else None))
             for k in ("subject", "wiki"):

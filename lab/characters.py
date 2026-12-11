@@ -29,7 +29,9 @@ def _words(name):
 def _slugs(title, hint):
     t = title.lower()
     short = t.split(":")[0]
-    out = [hint or "", re.sub(r"[^a-z0-9]", "", short), re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", short)), re.sub(r"[^a-z0-9]+", "-", t).strip("-")]
+    first = re.sub(r"[^a-z0-9]", "", (re.sub(r"^the\s+", "", short).split() or [""])[0])
+    tail = re.sub(r"[^a-z0-9]", "", t.split(":", 1)[1]) if ":" in t else ""
+    out = [hint or "", re.sub(r"[^a-z0-9]", "", short), re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", short)), re.sub(r"[^a-z0-9]+", "-", t).strip("-"), first, tail]
     return [s for i, s in enumerate(out) if re.fullmatch(r"[a-z0-9-]{3,60}", s) and s not in out[:i]]
 
 
