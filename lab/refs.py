@@ -98,12 +98,22 @@ def characters(plan, cache_dir, deadline):
             who = None
         sh["who"] = (title, who) if who else None
     pics = {}
-    for (t, name), wiki in hints.items():
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(item):
+        (t, name), wiki = item
         if time.time() > deadline:
-            break
-        f = films[t]
-        pics[(t, name)] = CH.pictures(name, t, cache_dir, wiki, f.get("paths") or [])
-        M.log(f"character {name!r} ({t}): {len(pics[(t, name)])} pictures " + ", ".join(Path(p).name for p in pics[(t, name)][:4]))
+            return (t, name), []
+        try:
+            got = CH.pictures(name, t, cache_dir, wiki, films[t].get("paths") or [])
+        except Exception as e:
+            M.log(f"character {name!r}: {type(e).__name__} {e}")
+            got = []
+        M.log(f"character {name!r} ({t}): {len(got)} pictures")
+        return (t, name), got
+
+    with ThreadPoolExecutor(4) as ex:                                 # four at a time
+        pics = dict(ex.map(one, list(hints.items())))
     return pics
 
 
@@ -585,7 +595,7 @@ def prefetch(plan, cache_dir=".work/refs", local_dir="media", budget=None):
         M.log(f"{got}/{total} references found")
     plan["credits"] = sorted(set(plan.get("credits", []) + credits))
     if fill_on():
-        fill(plan, characters(plan, cache_dir, time.time() + 600))
+        fill(plan, characters(plan, cache_dir, time.time() + 1200))
     return plan
 
 

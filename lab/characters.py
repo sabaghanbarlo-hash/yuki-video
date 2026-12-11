@@ -80,7 +80,7 @@ def _look(subject, title, paths):
                        f"cosplay, and sharp wide pictures over tiny ones. Answer with JSON only: {{\"best\":[numbers, best first]}}. Use [] if none shows {subject}.")]
     for i, p in enumerate(paths):
         im = Image.open(p).convert("RGB")
-        im.thumbnail((384, 384))
+        im.thumbnail((320, 320))
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=80)
         parts += [dict(text=f"Picture {i}:"), dict(inlineData=dict(mimeType="image/jpeg", data=base64.b64encode(buf.getvalue()).decode()))]
@@ -118,7 +118,7 @@ def pictures(subject, title, cache, wiki=None, scenes=(), n=10):
             paths.append(str(p))
         except Exception as e:
             M.log(f"picture of {subject!r}: {type(e).__name__}")
-    allc = paths + [s for s in scenes][:16]
+    allc = paths[:8] + [s for s in scenes][:6]              # a few good candidates: fewer pictures = a much faster check
     if not allc:
         return []
     best = _look(subject, title, allc)

@@ -5,7 +5,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 50
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
