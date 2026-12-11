@@ -52,44 +52,66 @@ def _clean_title(t):
 
 
 def fill_on():
-    """Film-filled videos (the default): a film picture stays behind Yuki for the whole video. Repository variable YUKI_FILM_FILL=off goes back."""
+    """The three-way mix (the default): drawn animation, animated text and film scenes all through the video. Repository variable YUKI_FILM_FILL=off goes back."""
     return (os.environ.get("YUKI_FILM_FILL") or "on").strip().lower() not in ("off", "0", "no", "false")
 
 
 def fill(plan):
-    """Every drawn beat of a collage video shows a scene of the film being talked about, full screen. Text cards and number cards stay."""
+    """A mix of three things, in about equal shares: Yuki's own drawn animation, animated text, and film scenes (or your own clips).
+    A film you name in the script always shows. No kind comes twice in a row unless the script asks for it."""
+    from . import motion_text as MT
     shots = [sh for sc in plan["scenes"] if sc.get("style") == "collage" for sh in sc["shots"]]
 
-    def stills(sh):
+    def film(sh):
         r = sh.get("ref")
-        return r if sh.get("kind") == "ref" and r and not r.get("clip") and r.get("kind") == "stills" and r.get("paths") else None
+        if sh.get("kind") != "ref" or not r:
+            return None
+        return r if r.get("clip") or (r.get("kind") == "stills" and r.get("paths")) else None
 
-    cur = next((stills(s) for s in shots if stills(s)), None)       # beats before the first film borrow the first film
-    if cur is None:
-        M.log("film fill: no film pictures were found, so the video stays drawn")
-        return plan
-    used, n, last = {}, 0, None
+    cur = next((film(s) for s in shots if film(s)), None)           # beats before the first film borrow the first film
+    count = dict(anim=0, film=0, text=0)
+    used, prev, shown = {}, None, 0
     for sh in shots:
-        if sh.get("kind") == "ref" and sh.get("ref") and not stills(sh):     # your own clip, a portrait, a painting
-            sh["layout"] = "fullbleed" if sh["ref"].get("clip") else sh["layout"]
-            last = None
-            continue
-        own = stills(sh)
+        own = film(sh)
         if own:
             cur = own
-        elif sh.get("kind") == "kinetic" or sh.get("kind") == "stat":
-            last = None
-            continue
-        k = cur["title"]
-        i = used.get(k, 0)
-        used[k] = i + 1
-        sh["ref"] = {**cur, "paths": [cur["paths"][i % len(cur["paths"])]]}
-        sh.update(kind="ref", layout="fullbleed", treat="frame", enter="cut" if k == last else "fade")
-        if not own:
-            sh["cut_sfx"] = None
-        last = k
-        n += 1
-    M.log(f"film fill: {n}/{len(shots)} beats show film pictures ({len(used)} titles)")
+        card, pick = None, None
+        kind = sh.get("kind")
+        named = kind == "ref" and sh.get("ref") and sh["ref"].get("source") != "llm"
+        if named:
+            pick = "film"
+        elif kind in ("stat", "text"):                               # number cards and title words are already text animation
+            pick = "text"
+        elif kind == "icons":
+            pick = "anim"
+        else:
+            if MT.motion_on():
+                card = sh.get("mt") if kind == "kinetic" else (MT.plan(sh["text"]) or MT.plan(sh["text"], forced="words"))
+            can = [c for c, ok in (("anim", True), ("film", cur is not None), ("text", card is not None)) if ok and c != prev]
+            pick = min(can, key=lambda c: count[c])                  # whichever is furthest behind
+        count[pick] += 1
+        prev = pick
+
+        if pick == "film":
+            if named and not own:                                    # a portrait or a painting you named: leave it as it is
+                continue
+            k = cur["title"]
+            i = used.get(k, 0)
+            used[k] = i + 1
+            if cur.get("clip"):                                      # your own footage: carry on through it
+                ref = {**cur, "clip": dict(cur["clip"], start=cur["clip"].get("start", 0) + 4 * i)}
+            else:
+                ref = {**cur, "paths": [cur["paths"][i % len(cur["paths"])]]}
+            shown += 1
+            sh.update(ref=ref, kind="ref", layout="fullbleed" if shown % 3 == 0 else "full", treat="frame", enter="fade")
+        elif pick == "text" and card is not None:
+            sh.update(kind="kinetic", mt=card, ref=None, layout="mid" if count["text"] % 2 else "full", enter="pop")
+        elif pick == "anim" and kind != "icons":
+            layout = sh.get("layout")
+            if kind != "media":
+                layout = "mid" if count["anim"] % 3 == 0 else "full"
+            sh.update(kind="media", ref=None, mt=None, layout=layout, treat=("frame", "color", "blob")[count["anim"] % 3])
+    M.log(f"mix: {count['anim']} drawn animation, {count['text']} animated text, {count['film']} film beats ({len(used)} titles)")
     return plan
 
 
