@@ -81,7 +81,10 @@ def _system_prompt():
     from . import refs as RF
     fill = ("\nFILM-FILLED VIDEO (overrides the references rule above): the whole video shows film and series scenes, so give a reference for EVERY phrase. "
             "Choose a well-known movie or TV series that fits the idea, keep the same one for neighbouring phrases about the same point (about 3 to 8 phrases), "
-            "then move to another so the video stays varied. Use only type movie or tv unless the phrase names a person or artwork.") if RF.fill_on() else ""
+            "then move to another so the video stays varied. Use only type movie or tv unless the phrase names a person or artwork. "
+            "IMPORTANT: when the phrase is about one particular character or creature (named, or meant by he/she/they/it), add \"subject\": its name (e.g. a line about "
+            "Zuko gets subject Zuko, not the show's hero) and \"wiki\": the fandom.com subdomain of that film or series if you know it. Leave subject out when the "
+            "phrase is not about a particular character.") if RF.fill_on() else ""
     return fill_prompt_base(gl, things) + fill
 
 
@@ -174,6 +177,9 @@ def _clean(e):
     for r in (e.get("references") or [])[:1]:
         if isinstance(r, dict) and isinstance(r.get("query"), str) and 2 <= len(r["query"]) <= 50 and str(r.get("type")) in ("movie", "tv", "person", "art", "photo"):
             refs.append(dict(type=r["type"], query=r["query"].strip(), year=r.get("year") if isinstance(r.get("year"), int) else None))
+            for k in ("subject", "wiki"):
+                if isinstance(r.get(k), str) and 2 <= len(r[k].strip()) <= 60:
+                    refs[-1][k] = r[k].strip()
     if refs:
         out["refs"] = refs
     if str(e.get("place") or "").lower() in PLACES:
