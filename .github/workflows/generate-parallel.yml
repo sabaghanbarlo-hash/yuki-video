@@ -152,11 +152,12 @@ jobs:
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources /etc/apt/sources.list.d/mono-official-stable.list
           sudo add-apt-repository -y universe >/dev/null 2>&1 || true
-          for i in 1 2 3; do
+          for i in 1 2 3 4 5 6; do
             sudo apt-get update -y -o Acquire::Retries=3 || true
             sudo apt-get install -y ffmpeg espeak-ng && break
-            echo "apt attempt $i failed, retrying..."; sleep 10
+            echo "apt attempt $i failed, retrying..."; sleep $((i * 20))
           done
+          command -v ffmpeg >/dev/null && command -v espeak-ng >/dev/null || { echo "::error::ffmpeg / espeak-ng could not be installed"; exit 1; }
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -237,11 +238,12 @@ jobs:
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources /etc/apt/sources.list.d/mono-official-stable.list
           sudo add-apt-repository -y universe >/dev/null 2>&1 || true
-          for i in 1 2 3; do
+          for i in 1 2 3 4 5 6; do
             sudo apt-get update -y -o Acquire::Retries=3 || true
             sudo apt-get install -y ffmpeg espeak-ng && break
-            echo "apt attempt $i failed, retrying..."; sleep 10
+            echo "apt attempt $i failed, retrying..."; sleep $((i * 20))
           done
+          command -v ffmpeg >/dev/null && command -v espeak-ng >/dev/null || { echo "::error::ffmpeg / espeak-ng could not be installed"; exit 1; }
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
