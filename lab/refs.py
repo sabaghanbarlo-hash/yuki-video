@@ -158,7 +158,7 @@ def fill(plan, pics=None):
             if MT.motion_on():
                 card = sh.get("mt") if kind == "kinetic" else (MT.plan(sh["text"]) or MT.plan(sh["text"], forced="words"))
             can = [c for c, ok in (("anim", True), ("film", mine is not None), ("text", card is not None)) if ok and c != prev]
-            pick = min(can, key=lambda c: count[c])                  # whichever is furthest behind
+            pick = min(can or ["anim"], key=lambda c: count[c])                  # whichever is furthest behind
         count[pick] += 1
         prev = pick
 
@@ -595,7 +595,12 @@ def prefetch(plan, cache_dir=".work/refs", local_dir="media", budget=None):
         M.log(f"{got}/{total} references found")
     plan["credits"] = sorted(set(plan.get("credits", []) + credits))
     if fill_on():
-        fill(plan, characters(plan, cache_dir, time.time() + 1200))
+        try:
+            fill(plan, characters(plan, cache_dir, time.time() + 1200))
+        except Exception as e:
+            import traceback
+            M.log(f"mix skipped ({type(e).__name__}: {e}); the pictures found so far stay as they are")
+            traceback.print_exc()
     return plan
 
 
