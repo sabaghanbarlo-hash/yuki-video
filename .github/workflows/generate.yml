@@ -11,10 +11,10 @@ on:
         default: "long"
       style:
         description: "Look: auto (the director picks per scene), flat, voxel, toon or collage (Yuki in a corner + a picture every few seconds)"
-        default: "auto"
+        default: "collage"
       media:
         description: "Collage pictures: auto (my media/ files, then AI pictures, then free stock photos, then drawn), ai, stock, local (media/ only) or drawn (default: only the lab's own animation, no pictures)"
-        default: "drawn"
+        default: "auto"
       seed:
         description: "Change this number to get a different arrangement of the same script"
         default: "0"

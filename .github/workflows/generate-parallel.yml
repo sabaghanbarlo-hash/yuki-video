@@ -16,10 +16,10 @@ on:
         default: "long"
       style:
         description: "Look: auto (the director picks per scene), flat, voxel, toon or collage"
-        default: "auto"
+        default: "collage"
       media:
         description: "Collage pictures: auto, ai, stock, local or drawn"
-        default: "drawn"
+        default: "auto"
       seed:
         description: "Change this number to get a different arrangement of the same script"
         default: "0"
