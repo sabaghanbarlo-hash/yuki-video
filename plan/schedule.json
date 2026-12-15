@@ -6,7 +6,7 @@
     "short": "13:00 UTC = 8:00am ET / 2:00pm Berlin",
     "long": "17:30 UTC = 12:30pm ET / 6:30pm Berlin"
   },
-  "note": "publish_youtube.py currently hard-wires privacy=private and sets no publishAt. To auto-schedule it must send status.publishAt (RFC 3339) with privacyStatus=private.",
+  "note": "publish_youtube.py currently hard-wires privacy=private and sets no publishAt. To auto-schedule it must send status.publishAt (RFC 3339) with privacyStatus=private. Backlog items marked rendered-private were made before this rule and keep whatever look they were rendered with.",
   "items": [
     {
       "id": "S00",
@@ -39,7 +39,11 @@
       "title": "You're not bad at people. You're just out of practice.",
       "status": "to-generate",
       "script": "scripts/plan-short-out-of-practice.txt",
-      "render_by": "2026-12-17"
+      "render_by": "2026-12-17",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S02",
@@ -49,7 +53,11 @@
       "title": "You're not scared of failing. You're scared of being watched while you fail.",
       "status": "to-generate",
       "script": "scripts/plan-short-watched-failing.txt",
-      "render_by": "2026-12-18"
+      "render_by": "2026-12-18",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L02",
@@ -72,7 +80,11 @@
       "title": "Why do you turn into a teenager the second you walk into your parents' house?",
       "status": "to-generate",
       "script": "scripts/plan-short-teenager-at-home.txt",
-      "render_by": "2026-12-19"
+      "render_by": "2026-12-19",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L03",
@@ -85,7 +97,11 @@
       "watch_next": "L04",
       "length_target": "7-8.5 min (1,100-1,350 words)",
       "script": "scripts/plan-long-l03.txt (to be written)",
-      "render_by": "2026-12-19"
+      "render_by": "2026-12-19",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S04",
@@ -95,7 +111,11 @@
       "title": "Why does Christmas make lonely people feel lonelier?",
       "status": "to-generate",
       "script": "scripts/plan-short-christmas-lonely.txt",
-      "render_by": "2026-12-22"
+      "render_by": "2026-12-22",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S05",
@@ -105,7 +125,11 @@
       "title": "If today feels flat, nothing is wrong with you.",
       "status": "to-generate",
       "script": "scripts/plan-short-flat-day.txt",
-      "render_by": "2026-12-24"
+      "render_by": "2026-12-24",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S06",
@@ -115,7 +139,11 @@
       "title": "Zuko didn't change in one moment. He changed in a thousand small ones.",
       "status": "to-generate",
       "script": "scripts/plan-short-zuko-small-choices.txt",
-      "render_by": "2026-12-25"
+      "render_by": "2026-12-25",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L04",
@@ -128,7 +156,11 @@
       "watch_next": "L05",
       "length_target": "7-8.5 min (1,100-1,350 words)",
       "script": "scripts/plan-long-l04.txt (to be written)",
-      "render_by": "2026-12-23"
+      "render_by": "2026-12-23",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S07",
@@ -138,7 +170,11 @@
       "title": "Why does the week between Christmas and New Year feel like it doesn't exist?",
       "status": "to-generate",
       "script": "scripts/plan-short-dead-week.txt",
-      "render_by": "2026-12-26"
+      "render_by": "2026-12-26",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L05",
@@ -151,7 +187,11 @@
       "watch_next": "L06",
       "length_target": "7-8.5 min (1,100-1,350 words)",
       "script": "scripts/plan-long-l05.txt (to be written)",
-      "render_by": "2026-12-26"
+      "render_by": "2026-12-26",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S08",
@@ -161,7 +201,11 @@
       "title": "You already know you'll quit that resolution. So why do you make it?",
       "status": "to-generate",
       "script": "scripts/plan-short-quit-anyway.txt",
-      "render_by": "2026-12-29"
+      "render_by": "2026-12-29",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L06",
@@ -184,7 +228,11 @@
       "title": "Why does January first feel like a reset button, even though nothing actually changed?",
       "status": "to-generate",
       "script": "scripts/plan-short-fresh-start.txt",
-      "render_by": "2026-12-31"
+      "render_by": "2026-12-31",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S10",
@@ -194,7 +242,11 @@
       "title": "Everyone who looks like they have it figured out is improvising.",
       "status": "to-generate",
       "script": "scripts/plan-short-improvising.txt",
-      "render_by": "2027-01-01"
+      "render_by": "2027-01-01",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L07",
@@ -217,7 +269,11 @@
       "title": "Motivation doesn't start habits. Starting does.",
       "status": "to-generate",
       "script": "scripts/plan-short-start-first.txt",
-      "render_by": "2027-01-02"
+      "render_by": "2027-01-02",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L08",
@@ -230,7 +286,11 @@
       "watch_next": "L09",
       "length_target": "7-8.5 min (1,100-1,350 words)",
       "script": "scripts/plan-long-l08.txt (to be written)",
-      "render_by": "2027-01-02"
+      "render_by": "2027-01-02",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S12",
@@ -240,7 +300,11 @@
       "title": "One missed day turns into a missed month because of the what-the-hell effect.",
       "status": "to-generate",
       "script": "scripts/plan-short-what-the-hell.txt",
-      "render_by": "2027-01-05"
+      "render_by": "2027-01-05",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L09",
@@ -263,7 +327,11 @@
       "title": "You don't miss them. You miss who you were with them.",
       "status": "to-generate",
       "script": "scripts/plan-short-miss-who-you-were.txt",
-      "render_by": "2027-01-07"
+      "render_by": "2027-01-07",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S14",
@@ -273,7 +341,11 @@
       "title": "You didn't cry because it's fiction. You cried because it felt real to you.",
       "status": "to-generate",
       "script": "scripts/plan-short-cry-at-fiction.txt",
-      "render_by": "2027-01-08"
+      "render_by": "2027-01-08",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L10",
@@ -286,7 +358,11 @@
       "watch_next": "L11",
       "length_target": "7-8.5 min (1,100-1,350 words)",
       "script": "scripts/plan-long-l10.txt (to be written)",
-      "render_by": "2027-01-06"
+      "render_by": "2027-01-06",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S15",
@@ -296,7 +372,11 @@
       "title": "You don't lack discipline. You lack a reason that survives a bad day.",
       "status": "to-generate",
       "script": "scripts/plan-short-reason-bad-day.txt",
-      "render_by": "2027-01-09"
+      "render_by": "2027-01-09",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L11",
@@ -309,7 +389,11 @@
       "watch_next": "L12",
       "length_target": "7-8.5 min (1,100-1,350 words)",
       "script": "scripts/plan-long-l11.txt (to be written)",
-      "render_by": "2027-01-09"
+      "render_by": "2027-01-09",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "S16",
@@ -319,7 +403,11 @@
       "title": "Why do you procrastinate on the things you care about most?",
       "status": "to-generate",
       "script": "scripts/plan-short-procrastinate-important.txt",
-      "render_by": "2027-01-12"
+      "render_by": "2027-01-12",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     },
     {
       "id": "L12",
@@ -342,7 +430,16 @@
       "title": "Why does your brain replay that awkward moment from six years ago?",
       "status": "to-generate",
       "script": "scripts/plan-short-replay-awkward.txt",
-      "render_by": "2027-01-14"
+      "render_by": "2027-01-14",
+      "render": {
+        "style": "collage",
+        "media": "auto"
+      }
     }
-  ]
+  ],
+  "render": {
+    "style": "collage",
+    "media": "auto",
+    "note": "Collage look = cream paper page, Yuki reacting in a corner, a new picture every 1.5-4s. media=auto uses your media/ files, then AI pictures, then free stock, then pictures the lab draws itself. Every item to generate must use these settings."
+  }
 }
