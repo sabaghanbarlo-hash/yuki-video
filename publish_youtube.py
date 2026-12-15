@@ -117,12 +117,29 @@ if IS_SHORT:                                                    # a short vertic
     title = (title[:90].rstrip() + " #Shorts")[:100]
     if "#shorts" not in desc.lower():
         desc = desc.rstrip() + " #Shorts"
+# Optional scheduled publishing: PUBLISH_AT (RFC 3339, e.g. 2026-12-18T13:00:00Z). The video stays private until then.
+_pa = None
+_PA_RAW = os.environ.get("PUBLISH_AT", "").strip()
+if _PA_RAW:
+    import datetime as _dt
+    try:
+        _t = _dt.datetime.fromisoformat(_PA_RAW.replace("Z", "+00:00"))
+        if _t.tzinfo is None:
+            _t = _t.replace(tzinfo=_dt.timezone.utc)
+        if _t > _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(minutes=10):
+            _pa = _t.astimezone(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        else:
+            print("PUBLISH_AT is already in the past: the video stays private, publish it by hand.", flush=True)
+    except ValueError:
+        print("PUBLISH_AT not understood (" + _PA_RAW + "): the video stays private.", flush=True)
 meta = {"snippet": {"title": title, "description": desc[:4900], "categoryId": "27",
                     "tags": list(dict.fromkeys(["psychology", "philosophy", "science", "self improvement", "mental health", "explained", "animation",
                                                 TAGS.get(topic, "psychology"), "Yuki's Mind Lab"] + (["shorts", "youtube shorts"] if IS_SHORT else [])))},
         "status": {"privacyStatus": PRIVACY, "selfDeclaredMadeForKids": False}}
+if _pa:
+    meta["status"]["publishAt"] = _pa
 size = os.path.getsize(mp4)
-print(f"Title: {title}\nPrivacy: {PRIVACY}\nFile: {mp4} ({size / 1e6:.1f} MB)", flush=True)
+print(f"Title: {title}\nPrivacy: {PRIVACY}" + (f" (scheduled for {_pa})" if _pa else "") + f"\nFile: {mp4} ({size / 1e6:.1f} MB)", flush=True)
 
 # ---------------------------------------------------------------- resumable upload
 r = urllib.request.Request(

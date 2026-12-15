@@ -39,6 +39,9 @@ on:
       attempt:
         description: "Leave as 1. Used by the automatic continuation to count its runs"
         default: "1"
+      publish_at:
+        description: "Optional: schedule the upload to go public at this time, RFC 3339 UTC, e.g. 2026-12-18T13:00:00Z (video stays private until then)"
+        default: ""
 
 permissions:
   contents: write
@@ -280,6 +283,7 @@ jobs:
           IN_AUDIO: ${{ github.event.inputs.audio }}
           IN_UPLOAD: ${{ github.event.inputs.upload }}
           IN_PRIVACY: ${{ github.event.inputs.privacy }}
+          IN_PUBLISH_AT: ${{ github.event.inputs.publish_at }}
         run: |
           if [ ! -f "$RUNNER_TEMP/timed_out" ]; then echo "Finished or stopped for another reason - nothing to continue."; exit 0; fi
           if [ "$AUTO" = "false" ]; then echo "::warning::Time limit reached. Auto-continue is off: run again with the same inputs."; exit 0; fi
@@ -290,7 +294,7 @@ jobs:
           gh workflow run generate.yml --ref "$GITHUB_REF_NAME" \
             -f script="$IN_SCRIPT" -f format="$IN_FORMAT" -f style="$IN_STYLE" -f media="$IN_MEDIA" -f seed="$IN_SEED" \
             -f energy="$IN_ENERGY" -f voice="$IN_VOICE" -f audio="$IN_AUDIO" \
-            -f upload="$IN_UPLOAD" -f privacy="$IN_PRIVACY" \
+            -f upload="$IN_UPLOAD" -f privacy="$IN_PRIVACY" -f publish_at="$IN_PUBLISH_AT" \
             -f auto_continue="$AUTO" -f attempt="$next"
 
       - name: Make the thumbnail
@@ -317,6 +321,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           FORMAT: ${{ github.event.inputs.format }}
           PRIVACY: private
+          PUBLISH_AT: ${{ github.event.inputs.publish_at }}
         run: |
           name=$(basename "${SCRIPT%.txt}")
           mkdir -p results
