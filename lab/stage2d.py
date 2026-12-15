@@ -18,7 +18,15 @@ def clamp(x, a=0.0, b=1.0):
 
 # ------------------------------------------------------------------ camera
 def cam_state(spec, u, seed=0, t=0.0):
-    """-> (cx, cy, zoom) for progress u (0..1) through the shot."""
+    """-> (cx, cy, zoom) for progress u (0..1) through the shot. spec["damp"] (optional, 0..1) tames the move: the Short keeps the whole picture in view."""
+    cx, cy, z = _cam_state(spec, u, seed, t)
+    d = spec.get("damp")
+    if d is None:
+        return (cx, cy, z)
+    return (cx * d, cy * d, 1.0 + (z - 1.0) * d)
+
+
+def _cam_state(spec, u, seed=0, t=0.0):
     k, amp = spec.get("k", "drift"), spec.get("amp", 1.0)
     fl = -1 if spec.get("flip") else 1
     e = ease_in_out(clamp(u))

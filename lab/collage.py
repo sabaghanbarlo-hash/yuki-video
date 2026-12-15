@@ -70,6 +70,21 @@ def _shrink_panels(panels, k=None, cy=None):
     return out
 
 
+# A drawn picture is always a whole 1280 x 720 (16:9) scene. The vertical page used to cut a near-square window out of the middle of it,
+# which sliced off anybody standing off-centre. So in a Short, a drawn picture gets a 16:9 box instead and the whole scene fits.
+PORTRAIT_DRAWN_W = 672           # one picture: nearly the full width of the 720 page
+PORTRAIT_CAM_DAMP = 0.25         # how much of the drawn picture's camera push / pan is kept in a Short (1.0 = all of it)
+PORTRAIT_MAX_CHAR_SCALE = 2.0    # biggest a drawn person gets in a Short (the 'reaction' close-up was 2.7 and lost its head)
+PORTRAIT_DRAWN_W_SPLIT = 520     # two pictures stacked: narrower so both stay clear of Yuki at the bottom
+
+
+def fit_drawn_rect(rect, width, dy=0):
+    """(x, y, w, h) -> a 16:9 box `width` wide, centred on the old box (dy moves it down)."""
+    x, y, w, h = rect
+    nh = int(round(width * 9 / 16))
+    return (int(round(x + w / 2 - width / 2)), int(round(y + h / 2 - nh / 2 + dy)), int(width), nh)
+
+
 def geometry_portrait(layout, side):
     """The vertical (Short) page, 720 x 1280: the picture on top (smaller, centred in the safe area), Yuki big at the bottom (she alternates left / right like she does in the wide video)."""
     r = side == "r"
@@ -303,9 +318,24 @@ class CollageStage:
             sub = dict(idx=0, heading="", kind="body", style="toon", env=rec["env"], pal=rec["pal"], tod=None, seed=shot["seed"] + qi, topic=rec["topic"], mood=rec["mood"], cues={},
                        sentences=[dict(text=txt, spoken=txt, mood="neutral", pause=None, inline=[], para_end=True)], text=txt)
             sshot = dict(sent=[0, 0], text=txt, template=rec["tpl"], cam=rec["cam"], actors=[dict(a) for a in rec["actors"]], feat=dict(mood=rec["mood"], ents=[]))
+            if H > W:                                                    # Short: the whole picture stays in view (calm camera, no close-up bigger than the box)
+                sshot["cam"] = dict(rec["cam"], damp=PORTRAIT_CAM_DAMP)
+                for a in sshot["actors"]:
+                    if a.get("k") == "char":
+                        a["scale"] = min(a.get("scale", 1.0), PORTRAIT_MAX_CHAR_SCALE)
             st2 = Stage2D(sub); st2.no_labels = True
             self._drawn[key] = (st2, sshot)
         return self._drawn[key]
+
+    def _drawn_box(self, shot, qi, rect):
+        """Vertical page only: the box for panel qi. Real pictures keep theirs; a drawn picture gets a whole-scene 16:9 box."""
+        if self._source(shot, qi) is not None or shot["layout"] in ("icons", "stat"):
+            return rect
+        if shot["layout"] == "fullbleed":                                    # was the whole page: now a framed picture, up in the safe area
+            return fit_drawn_rect((0, 80, W, 640), PORTRAIT_DRAWN_W, 40)
+        if shot["layout"] == "split":
+            return fit_drawn_rect(rect, PORTRAIT_DRAWN_W_SPLIT)
+        return fit_drawn_rect(rect, PORTRAIT_DRAWN_W, 40)
 
     def _picture(self, shot, qi, pw, ph, t_rel, dur, t_abs):
         """RGB picture exactly pw x ph for panel qi at this moment (Ken Burns on stills; live drawing for drawn pictures)."""
@@ -365,6 +395,8 @@ class CollageStage:
         x, y, pw, ph = rect
         sc_, dx, dy, al = ent
         treat = shot["treat"] if shot["layout"] != "fullbleed" else "bleed"
+        if H > W and treat == "bleed" and (pw, ph) != (W, H):                          # a drawn full-bleed in a Short is a framed box, not the whole page
+            treat = "frame"
         rng = random.Random(shot["seed"] + qi)
         if treat == "bleed":
             pic = self._picture(shot, qi, pw, ph, t_rel, dur, t_abs).convert("RGBA")
@@ -723,6 +755,8 @@ class CollageStage:
         geo = geometry(shot["layout"], shot["side"])
         ent = self._enter(shot["enter"], t_rel, shot["side"])
         layout = shot["layout"]
+        if H > W and shot.get("kind") not in ("kinetic", "ref"):               # Short: drawn pictures get a 16:9 box so the whole scene shows
+            geo = dict(geo, panels=[self._drawn_box(shot, qi, r) for qi, r in enumerate(geo["panels"])])
         if layout in ("full", "mid", "center", "split", "fullbleed") and shot.get("kind") == "kinetic" and shot.get("mt"):
             self._kinetic(frame, shot, geo, t_rel, dur, t_abs, ent)
         elif layout in ("full", "mid", "center", "split", "fullbleed") and shot.get("kind") == "ref" and shot.get("ref"):
