@@ -9,6 +9,10 @@ on:
     workflows: ["Make video", "Make video (parallel voice)"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      wait:
+        description: "Set by a finished video run: wait 2 minutes so that run is fully closed before looking at the line"
+        default: "0"
   schedule:                      # safety net: if the run-finished trigger does not fire, check the line every 20 minutes
     - cron: "*/20 * * * *"
 
@@ -24,6 +28,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+
+      - name: Let the finished run close
+        if: ${{ github.event.inputs.wait == '1' }}
+        run: sleep 120
 
       - name: Start the next waiting video
         env:

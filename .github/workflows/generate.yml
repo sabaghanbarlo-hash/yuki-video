@@ -336,3 +336,17 @@ jobs:
           git commit -m "Video published [skip ci]" || echo "nothing to commit"
           git pull --rebase || true
           git push || true
+
+  # Last step of every run: wake the queue so the next waiting video starts. (The queue's own "run finished" trigger was not firing.)
+  chain:
+    needs: [gate, render]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Wake the queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run shorts-queue.yml --repo "$GITHUB_REPOSITORY" --ref main -f wait=1
