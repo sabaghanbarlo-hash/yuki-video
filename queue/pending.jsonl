@@ -1,4 +1,3 @@
-{"wf":"generate.yml","inputs":{"script":"scripts/plan-short-watched-failing.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-19T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l03.txt","format":"long","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-22T17:30:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-teenager-at-home.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-20T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-christmas-lonely.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-23T13:00:00Z"}}
