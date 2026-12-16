@@ -9,6 +9,8 @@ on:
     workflows: ["Make video", "Make video (parallel voice)"]
     types: [completed]
   workflow_dispatch:
+  schedule:                      # safety net: if the run-finished trigger does not fire, check the line every 20 minutes
+    - cron: "*/20 * * * *"
 
 permissions:
   contents: write
