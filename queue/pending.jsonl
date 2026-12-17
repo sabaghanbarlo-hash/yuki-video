@@ -1,3 +1,4 @@
+{"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l03.txt","format":"long","style":"collage","media":"auto","seed":"0","energy":"1.2","voice":"voicestudio","upload":"true","privacy":"private","auto_continue":"true","attempt":"3","publish_at":"2026-12-22T17:30:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-teenager-at-home.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-20T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-christmas-lonely.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-23T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l04.txt","format":"long","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-26T17:30:00Z"}}
