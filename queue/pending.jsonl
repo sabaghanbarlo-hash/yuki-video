@@ -1,4 +1,3 @@
-{"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l08.txt","format":"long","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-05T17:30:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-start-first.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-03T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-what-the-hell.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-06T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l10.txt","format":"long","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-09T17:30:00Z"}}
