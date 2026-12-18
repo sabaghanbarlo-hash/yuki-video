@@ -1,4 +1,3 @@
-{"wf":"generate.yml","inputs":{"script":"scripts/plan-short-flat-day.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-25T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-zuko-small-choices.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-26T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l05.txt","format":"long","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-29T17:30:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-dead-week.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2026-12-27T13:00:00Z"}}
