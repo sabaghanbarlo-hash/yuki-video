@@ -1,3 +1,4 @@
+{"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l10.txt","format":"long","style":"collage","media":"auto","seed":"0","energy":"1.2","voice":"voicestudio","upload":"true","privacy":"private","auto_continue":"true","attempt":"3","publish_at":"2027-01-09T17:30:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-miss-who-you-were.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-08T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-cry-at-fiction.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-09T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l11.txt","format":"long","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-12T17:30:00Z"}}
