@@ -1,3 +1,4 @@
+{"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l13.txt","format":"long","style":"collage","media":"auto","seed":"0","energy":"1.2","voice":"voicestudio","upload":"true","privacy":"private","auto_continue":"true","attempt":"2","publish_at":"2027-01-19T17:30:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-blue-monday.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-18T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-tired-after-friends.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-20T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l14.txt","format":"long","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-01-23T17:30:00Z"}}
