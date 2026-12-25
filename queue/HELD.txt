@@ -1,0 +1,1 @@
+Queue on hold: YouTube login (YT_REFRESH_TOKEN) expired, so uploads fail with invalid_grant. After renewing the secret, copy these 19 lines back into queue/pending.jsonl and run 'Shorts queue'.
