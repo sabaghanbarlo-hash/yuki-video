@@ -1,3 +1,4 @@
+{"wf":"generate.yml","inputs":{"script":"scripts/plan-long-l17.txt","format":"long","style":"collage","media":"auto","seed":"0","energy":"1.2","voice":"voicestudio","upload":"true","privacy":"private","auto_continue":"true","attempt":"3","publish_at":"2027-02-06T17:30:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-ghosting-people-you-like.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-02-05T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-flawed-characters.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-02-07T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-guilty-saying-no.txt","format":"short","style":"collage","media":"auto","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-02-10T13:00:00Z"}}
