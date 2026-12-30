@@ -1,0 +1,82 @@
+[
+ {
+  "id": "C01",
+  "format": "short",
+  "publish_at": "2027-01-04T13:00:00Z",
+  "script": "scripts/plan-short-killua-running.txt",
+  "title": "Why do you give up right before things get hard?",
+  "why": "Character lens + \"Why do you\" hook"
+ },
+ {
+  "id": "C02",
+  "format": "short",
+  "publish_at": "2027-01-11T13:00:00Z",
+  "script": "scripts/plan-short-reiner-two-selves.txt",
+  "title": "Reiner didn't just lie to them. He lied to himself.",
+  "why": "Character lens + reveal hook"
+ },
+ {
+  "id": "C03",
+  "format": "short",
+  "publish_at": "2027-01-21T13:00:00Z",
+  "script": "scripts/plan-short-mob-bottled.txt",
+  "title": "It's not calm. It's a countdown.",
+  "why": "\"It's not X, it's Y\" (your 521-view Short)"
+ },
+ {
+  "id": "C04",
+  "format": "short",
+  "publish_at": "2027-01-25T13:00:00Z",
+  "script": "scripts/plan-short-iroh-stays.txt",
+  "title": "The person who helps you most might not give advice.",
+  "why": "Teaser for the Iroh long next day"
+ },
+ {
+  "id": "L27",
+  "format": "long",
+  "publish_at": "2027-01-26T17:30:00Z",
+  "script": "scripts/plan-long-iroh.txt",
+  "title": "Why Iroh Is the Person Everyone Needs (The Psychology of Gentle Support)",
+  "why": "Zuko long is your best video (15x median); same audience"
+ },
+ {
+  "id": "C05",
+  "format": "short",
+  "publish_at": "2027-01-28T13:00:00Z",
+  "script": "scripts/plan-short-shinji-hedgehog.txt",
+  "title": "Why do you push people away when you want them close?",
+  "why": "\"Why do you\" + character"
+ },
+ {
+  "id": "C06",
+  "format": "short",
+  "publish_at": "2027-02-01T13:00:00Z",
+  "script": "scripts/plan-short-levi-regret.txt",
+  "title": "You're judging an old choice with new information.",
+  "why": "Reframe + character"
+ },
+ {
+  "id": "C07",
+  "format": "short",
+  "publish_at": "2027-02-04T13:00:00Z",
+  "script": "scripts/plan-short-violet-words.txt",
+  "title": "Why is it so hard to say what you feel?",
+  "why": "\"Why\" + character"
+ },
+ {
+  "id": "C08",
+  "format": "short",
+  "publish_at": "2027-02-08T13:00:00Z",
+  "script": "scripts/plan-short-thorfinn-empty.txt",
+  "title": "Why do you feel empty after getting what you wanted?",
+  "why": "Teaser for the Thorfinn long next day"
+ },
+ {
+  "id": "L28",
+  "format": "long",
+  "publish_at": "2027-02-09T17:30:00Z",
+  "script": "scripts/plan-long-thorfinn.txt",
+  "title": "Thorfinn and the Psychology of Starting Over With Nothing",
+  "why": "Character psychology, your strongest long format"
+ }
+]
