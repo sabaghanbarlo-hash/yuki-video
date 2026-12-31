@@ -1,2 +1,1 @@
-{"wf":"generate.yml","inputs":{"script":"scripts/plan-short-thorfinn-empty.txt","format":"short","style":"collage","media":"stock","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-02-08T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-long-thorfinn.txt","format":"long","style":"collage","media":"stock","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-02-09T17:30:00Z"}}
