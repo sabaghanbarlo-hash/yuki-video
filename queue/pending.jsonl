@@ -1,4 +1,3 @@
-{"wf":"generate.yml","inputs":{"script":"scripts/plan-short-levi-regret.txt","format":"short","style":"collage","media":"stock","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-02-01T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-violet-words.txt","format":"short","style":"collage","media":"stock","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-02-04T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-short-thorfinn-empty.txt","format":"short","style":"collage","media":"stock","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-02-08T13:00:00Z"}}
 {"wf":"generate.yml","inputs":{"script":"scripts/plan-long-thorfinn.txt","format":"long","style":"collage","media":"stock","voice":"voicestudio","upload":"true","privacy":"private","publish_at":"2027-02-09T17:30:00Z"}}
